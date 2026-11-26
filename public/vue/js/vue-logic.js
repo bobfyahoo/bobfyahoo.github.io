@@ -1,4 +1,5 @@
 const { reactive, computed } = Vue;
+import { marked } from 'marked';
 
 const VueTab = {
     setup() {
