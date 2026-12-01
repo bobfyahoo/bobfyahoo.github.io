@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Polyglot Tickets</title>
+    <title>Angular Tickets</title>
     <link rel="icon" type="image/x-icon" href="favicon.ico">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
@@ -15,13 +15,9 @@
     <div class="container py-5">
         <ul class="nav nav-tabs" id="frameworkTabs">
             <li class="nav-item"><a class="nav-link active" data-framework="chatbot">Chatbot</a></li>
-            <li class="nav-item"><a class="nav-link" data-framework="struts2">Struts</a></li>
-            <li class="nav-item"><a class="nav-link" data-framework="react">React</a></li>
-            <li class="nav-item"><a class="nav-link" data-framework="reactvite">React Vite</a></li>
-            <li class="nav-item"><a class="nav-link" data-framework="angular">Angular 17</a></li>
-            <li class="nav-item"><a class="nav-link" data-framework="vue">Vue</a></li>
-            <li class="nav-item"><a class="nav-link" data-framework="vuevite">Vue Vite</a></li>
-            <li class="nav-item"><a class="nav-link" data-framework="jquery">jQuery</a></li>
+            <li class="nav-item"><a class="nav-link" data-framework="angular">Angular 21</a></li>
+            <li class="nav-item"><a class="nav-link" data-framework="angular17">Angular 17</a></li>
+            <!-- <li class="nav-item"><a class="nav-link" data-framework="angularjs">AngularJS 1.6</a></li> -->
         </ul>
         <div id="mount-point" class="tab-container"></div>
     </div>
@@ -36,17 +32,10 @@
         </div></div>
     </div>
 
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
-    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
-    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     
     <script src="shared-store.js"></script>
-    <script src="react/react-logic.js"></script>
-    <script src="vue/js/vue-logic.js"></script>
-    <script src="jquery/js/jquery-logic.js"></script>
     <script>
         let lastApp;
         const mount = document.getElementById('mount-point');
@@ -62,16 +51,9 @@
                 lastApp.render(React.createElement(ReactTab));
             }
             if(name === 'chatbot') mount.innerHTML = `<iframe src="chatbot/chatbot.html" style="width:100%; height:600px; border:none;"></iframe>`;
-            if(name === 'struts2') mount.innerHTML = `<iframe src="https://struts2-app-346228038770.us-west1.run.app" style="width:100%; height:600px; border:none;"></iframe>`;
-            if(name === 'jquery') JQueryTab.init('#mount-point');
             if(name === 'angular') mount.innerHTML = `<iframe src="./angular/index.html" style="width:100%; height:600px; border:none;"></iframe>`;
-            if(name === 'reactvite') mount.innerHTML = `<iframe src="./react.html" style="width:100%; height:600px; border:none;"></iframe>`;
-            if(name === 'vuevite') mount.innerHTML = `<iframe src="./vue.html" style="width:100%; height:600px; border:none;"></iframe>`;
-            if(name === 'vue') {
-                lastApp = Vue.createApp(VueTab);
-                lastApp.mount(mount);
-            }
-        }
+            if(name === 'angular17') mount.innerHTML = `<iframe src="./angular17/index.html" style="width:100%; height:600px; border:none;"></iframe>`;
+            if(name === 'angularjs') mount.innerHTML = `<iframe src="./angularjs/index.html" style="width:100%; height:600px; border:none;"></iframe>`;}
         document.querySelectorAll('.nav-link').forEach(link => {
             link.onclick = (e) => {
                 document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
