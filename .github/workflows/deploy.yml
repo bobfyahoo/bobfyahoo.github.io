@@ -25,17 +25,25 @@ jobs:
         with:
           node-version: 24
 
-      - name: Build Angular
+      - name: Build Angular 17
         run: |
           cd angular-app
+          npm install
+          npx ng build --base-href ./
+
+      - name: Build Angular 21
+        run: |
+          cd angular21
           npm install
           npx ng build --base-href ./
 
       - name: Assemble Final Site
         run: |
           mkdir -p final_dist/angular17
+          mkdir -p final_dist/angular21
           cp -r public/* final_dist/
           cp -r angular-app/dist/angular-app/browser/* final_dist/angular17/
+          cp -r angular21/dist/angular21/browser/* final_dist/angular21/
 
       - name: Upload Artifact
         uses: actions/upload-pages-artifact@v3
