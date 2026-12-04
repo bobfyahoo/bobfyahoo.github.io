@@ -58,9 +58,13 @@ export class ListTicket {
   }
 
   onStatusChange(ticket: Ticket, event: Event) {
+    this.spin.set(true);
     const newStatus = (event.target as HTMLSelectElement).value;
     const updatedTicket = { ...ticket, status: newStatus };
-    this.ticketService.updateTicket(updatedTicket).subscribe({
+    this.ticketService.updateTicket(updatedTicket)
+    .pipe(
+      finalize(() => this.spin.set(false)),
+    ).subscribe({
       next: (updated) => {
         const updatedTickets = this.tickets().map((t) =>
           t.id === updated.id ? updated : t
