@@ -24,7 +24,7 @@
     </select>
   </div>
   <div>
-    <button class="btn btn-success me-2" (click)="onSave($event)">Save</button>
-    <button class="btn btn-light btn-outline-secondary" (click)="routeHome()">Cancel</button>
+    <button-spinner label="Save" [spin]="spinner()" classList="btn btn-success me-2"  (clicked)="onSave($event)" />    
+    <button-spinner label="Cancel" [spin]="spinner()" classList="btn btn-light btn-outline-secondary"  (clicked)="routeHome()" />
   </div>
 </div>

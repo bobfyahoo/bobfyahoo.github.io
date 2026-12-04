@@ -3,14 +3,15 @@ import { TicketService } from '../ticket.service';
 import { Ticket } from '../ticket.model';
 import { NavigationEnd, Router } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { filter, map, startWith } from 'rxjs';
+import { filter, finalize, map, startWith } from 'rxjs';
 import { FormsModule, NgModel } from '@angular/forms';
 import { StatusStore } from '../store/status-store';
 import { AssigneeStore } from '../store/assignee-store';
+import { ButtonSpinner } from '../button-spinner/button-spinner';
 
 @Component({
   selector: 'app-edit-ticket',
-  imports: [FormsModule],
+  imports: [FormsModule, ButtonSpinner],
   templateUrl: './edit-ticket.html',
   styleUrl: './edit-ticket.css',
   providers: [StatusStore, AssigneeStore]
@@ -22,6 +23,7 @@ export class EditTicket {
   protected readonly statusStore = inject(StatusStore);
   protected readonly assigneeStore = inject(AssigneeStore);
   protected readonly error = signal<string | null>(null);
+  protected readonly spinner = signal<boolean>(false);
   
   private readonly router = inject(Router);
 
@@ -96,6 +98,7 @@ export class EditTicket {
 
   onSave(event: Event) {
     event.preventDefault();
+    this.spinner.set(true);
     if (this.hasAnyInvalidModel()) {
       this.error.set('Please fill in all required fields.');
       return;
@@ -108,7 +111,11 @@ export class EditTicket {
   }
 
   private createTicket() {
-    this.ticketService.createTicket(this.ticket()).subscribe({
+    this.ticketService.createTicket(this.ticket())
+    .pipe(
+      finalize(() => this.spinner.set(false)),
+    )
+    .subscribe({
       next: (updated) => {
         this.routeHome();
       },
@@ -120,7 +127,11 @@ export class EditTicket {
   }
 
   private updateTicket() {
-    this.ticketService.updateTicket(this.ticket()).subscribe({
+    this.ticketService.updateTicket(this.ticket())
+    .pipe(
+      finalize(() => this.spinner.set(false)),
+    )
+    .subscribe({
       next: (updated) => {
         this.routeHome();
       },

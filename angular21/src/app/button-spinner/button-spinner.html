@@ -1,0 +1,15 @@
+<button [class]="classList()" 
+    (click)="onClick($event)"
+    [disabled]="spin()"
+>
+  @if (spin()) {
+    <span
+      class="spinner-border spinner-border-sm me-1"
+      aria-hidden="true"
+    ></span>
+    <span role="status">{{label()}}</span>
+  } @else {
+    {{label()}}
+  }</button>
+
+

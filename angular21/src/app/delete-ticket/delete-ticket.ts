@@ -3,10 +3,11 @@ import { TicketService } from '../ticket.service';
 import { Router } from '@angular/router';
 import { Modal } from 'bootstrap'; 
 import { Ticket } from '../ticket.model';
+import { ButtonSpinner } from '../button-spinner/button-spinner';
 
 @Component({
   selector: 'app-delete-ticket',
-  imports: [],
+  imports: [ButtonSpinner],
   templateUrl: './delete-ticket.html',
   styleUrl: './delete-ticket.css',
 })
@@ -15,6 +16,7 @@ export class DeleteTicket {
   private readonly router = inject(Router);
   protected readonly error = signal<string | null>(null);
   protected readonly deleted = output<boolean>();
+  protected readonly spinner = signal<boolean>(false);
 
   protected readonly ticket = signal<Ticket>({id: -1,summary: '',assignee: '',status: ''});
 

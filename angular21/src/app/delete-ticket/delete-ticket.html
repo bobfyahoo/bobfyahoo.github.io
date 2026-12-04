@@ -24,8 +24,8 @@
         @if (error()) { <div class="alert alert-danger mt-2 mb-0">{{error()}}</div> }
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="button" class="btn btn-primary" (click)="deleteTicket()">Delete Ticket</button>
+        <button-spinner label="Close" [spin]="spinner()" classList="btn btn-light btn-outline-secondary" data-bs-dismiss="modal" />
+        <button-spinner label="Delete Ticket" [spin]="spinner()" classList="btn btn-primary" (clicked)="deleteTicket()" />
       </div>
     </div>
   </div>
