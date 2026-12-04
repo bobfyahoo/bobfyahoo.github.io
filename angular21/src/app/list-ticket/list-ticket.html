@@ -1,0 +1,36 @@
+<div>
+<button class="btn btn-sm btn-primary" routerLink="add" routerLinkActive="active">Add Ticket</button>
+<table class="table align-middle">
+  <thead><tr><th>Id</th><th>Summary</th><th>Assignee</th><th>Status</th><th>Actions</th></tr></thead>
+  <tbody>
+    @for (t of tickets(); track t.id) {
+      <tr>
+        <td width="10%">{{ t.id }}</td>
+        <td width="40%">{{ t.summary }}</td>
+        <td width="10%">{{ t.assignee }}</td>
+        <td width="20%">
+          <select
+              id="priority-select"
+              class="form-control d-inline-block w-75"
+              [value]="t.status"
+              (change)="onStatusChange(t, $event)"
+            >
+              @for (opt of statuses(); track opt) {
+                <option [value]="opt" [selected]="opt === t.status">
+                  {{ opt }}
+                </option>
+              }
+            </select>
+        </td>
+        <td width="10%" class="ps-0">
+          <button class="btn btn-sm btn-link" routerLink="edit/{{ t.id }}" routerLinkActive="active">Edit</button>
+          <button type="button" class="btn btn-sm btn-link text-danger" 
+              data-bs-toggle="modal" data-bs-target="#deleteModal" 
+              (click)="openDeleteModal($event, t)">Delete</button>
+        </td>
+      </tr> 
+    }
+  </tbody>
+</table>
+</div>
+<app-delete-ticket (deleted)="ticketDeleted($event)"/>

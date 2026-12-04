@@ -1,0 +1,74 @@
+import { afterNextRender, Component, ElementRef, inject, output, signal, viewChild } from '@angular/core';
+import { TicketService } from '../ticket.service';
+import { Router } from '@angular/router';
+import { Modal } from 'bootstrap'; 
+import { Ticket } from '../ticket.model';
+
+@Component({
+  selector: 'app-delete-ticket',
+  imports: [],
+  templateUrl: './delete-ticket.html',
+  styleUrl: './delete-ticket.css',
+})
+export class DeleteTicket {
+  private readonly ticketService = inject(TicketService);
+  private readonly router = inject(Router);
+  protected readonly error = signal<string | null>(null);
+  protected readonly deleted = output<boolean>();
+
+  protected readonly ticket = signal<Ticket>({id: -1,summary: '',assignee: '',status: ''});
+
+  private routeHome() {
+    this.router.navigate(['/']);
+  }
+
+  private modalRef = viewChild<ElementRef<HTMLElement>>('deleteModal');
+  private bsModal?: Modal;
+  isVisible = signal(false);
+
+  constructor() {
+    afterNextRender(() => {
+      const el = this.modalRef()?.nativeElement;
+      if (!el) {
+        return;
+      }
+
+      this.bsModal = Modal.getOrCreateInstance(el);
+      el.addEventListener('shown.bs.modal', this.onShown);
+      el.addEventListener('hidden.bs.modal', this.onHidden);
+    });
+  }
+
+  deleteTicket() {
+    this.ticketService.deleteTicket(this.ticket().id).subscribe({
+      next: () => {
+        this.routeHome();
+        this.hide();
+        this.deleted.emit(true);
+      },
+      error: (error) => {
+        this.error.set('Error deleting ticket');
+        console.error('Error deleting ticket:', error);
+      },
+    });
+  } 
+  
+  private onShown = (): void => this.isVisible.set(true);
+  private onHidden = (): void => this.isVisible.set(false);
+
+  show(ticket: Ticket): void {
+    this.ticket.set(ticket);
+    this.bsModal?.show();
+  }
+
+  hide(): void {
+    this.bsModal?.hide();
+  }
+
+  ngOnDestroy(): void {
+    const el = this.modalRef()?.nativeElement;
+    el?.removeEventListener('shown.bs.modal', this.onShown);
+    el?.removeEventListener('hidden.bs.modal', this.onHidden);
+    this.bsModal?.dispose();
+  }
+}

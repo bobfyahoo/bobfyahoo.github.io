@@ -1,0 +1,30 @@
+@if (error()) { <div class="alert alert-danger">{{error()}}</div> }
+<div class="card p-3">
+  <div class="mb-2">
+    <label for="summaryInput" class="form-label"><strong>Summary</strong></label>
+    <input id="summaryInput" class="form-control" placeholder="Summary"  required maxlength="50"
+        [(ngModel)]="ticket().summary" 
+        (ngModelChange)="updateField('summary', $event)">
+  </div>
+  <div class="mb-3">
+    <label for="assigneeSelect" class="form-label"><strong>Assignee</strong></label>
+    <select id="assigneeSelect" class="form-control" required
+    [(ngModel)]="ticket().assignee" 
+    (ngModelChange)="updateField('assignee', $event)">
+      @if (isAddRoute()) { <option value="">Select assignee</option> }
+      @for (assignee of assignees(); track assignee) { <option [value]="assignee">{{assignee}}</option> }
+    </select>
+  </div>
+  <div class="mb-3">
+    <label for="statusSelect" class="form-label"><strong>Status</strong></label>
+    <select id="statusSelect" class="form-control" required
+      [(ngModel)]="ticket().status" (ngModelChange)="updateField('status', $event)">
+      @if (isAddRoute()) { <option value="">Select status</option> }
+      @for (status of statuses(); track status) { <option [value]="status">{{status}}</option> }
+    </select>
+  </div>
+  <div>
+    <button class="btn btn-success me-2" (click)="onSave($event)">Save</button>
+    <button class="btn btn-light btn-outline-secondary" (click)="routeHome()">Cancel</button>
+  </div>
+</div>

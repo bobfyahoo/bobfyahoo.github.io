@@ -1,0 +1,81 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { of, throwError } from 'rxjs';
+import { vi } from 'vitest';
+import { provideRouter, Router } from '@angular/router';
+
+import { EditTicket } from './edit-ticket';
+import { TicketService } from '../ticket.service';
+import { Ticket } from '../ticket.model';
+
+const mockTicket: Ticket = {
+  id: 1,
+  summary: 'Fix login bug',
+  assignee: 'Alice',
+  status: 'Open',
+};
+
+// Mock implementation of TicketService
+const mockTicketService = {
+  getTicket: vi.fn().mockReturnValue(of(mockTicket)),
+  getStatuses: vi.fn().mockReturnValue(of(['Open', 'In Progress', 'Closed'])),
+  getAssignees: vi.fn().mockReturnValue(of(['Alice', 'Bob'])),
+  createTicket: vi.fn().mockReturnValue(of(mockTicket)),
+  updateTicket: vi.fn().mockReturnValue(of(mockTicket)),
+};
+
+describe('EditTicket', () => {
+  let component: EditTicket;
+  let fixture: ComponentFixture<EditTicket>;
+  let router: Router;
+
+  beforeEach(async () => {
+    vi.clearAllMocks();
+    await TestBed.configureTestingModule({
+      imports: [EditTicket],
+      providers: [
+        provideRouter([]),
+        { provide: TicketService, useValue: mockTicketService },
+      ],
+    }).compileComponents();
+
+    router = TestBed.inject(Router);
+    fixture = TestBed.createComponent(EditTicket);
+    component = fixture.componentInstance;
+
+    fixture.componentRef.setInput('id', '1');
+    fixture.detectChanges();
+
+    await fixture.whenStable();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('should create and load initial ticket data', () => {
+    expect(component).toBeTruthy();
+    expect(mockTicketService.getTicket).toHaveBeenCalledWith('1');
+    expect(mockTicketService.getStatuses).toHaveBeenCalled();
+    expect(mockTicketService.getAssignees).toHaveBeenCalled();
+  });
+
+  it('should call updateTicket and navigate home on save', () => {
+    const navigateSpy = vi.spyOn(router, 'navigate');
+
+    component.onSave(new Event('submit'));
+
+    expect(mockTicketService.updateTicket).toHaveBeenCalledWith(mockTicket);
+    expect(navigateSpy).toHaveBeenCalledWith(['/']);
+  });
+
+  it('should set error signal if getTicket fails', () => {
+    mockTicketService.getTicket.mockReturnValueOnce(
+      throwError(() => new Error('Network error')),
+    );
+
+    // Re-run ngOnInit to test the error path
+    component.ngOnInit();
+
+    expect(component['error']()).toBe('Error fetching ticket');
+  });
+});
