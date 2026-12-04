@@ -3,41 +3,40 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 import { TicketService } from '../ticket.service';
 import { Ticket } from '../ticket.model';
 import { DeleteTicket } from '../delete-ticket/delete-ticket';
+import { StatusStore } from '../store/status-store';
 
 @Component({
   selector: 'app-list-ticket',
   imports: [RouterLink, RouterLinkActive, DeleteTicket],
   templateUrl: './list-ticket.html',
   styleUrl: './list-ticket.css',
+  providers: [StatusStore]
 })
 export class ListTicket {
   private readonly ticketService = inject(TicketService);
-  
   protected readonly tickets = signal<Ticket[]>([]);
-  protected readonly statuses = signal<string[]>([]);
   protected readonly error = signal<string | null>(null);
+  protected readonly statusStore = inject(StatusStore);
 
   deleteModal = viewChild(DeleteTicket);
   
   ngOnInit() {
     this.error.set(null);
-    this.getTickets();
-    this.getStatuses();
+    this.loadTickets();
+    if (!this.statusStore.count()) {
+      this.loadStatuses();
+    }
   }
 
-  private getStatuses() {
-    this.ticketService.getStatuses().subscribe({
-      next: (statuses) => {
-        this.statuses.set(statuses);
-      },
-      error: (error) => {
-        this.error.set('Error fetching statuses');
-        console.error('Error fetching statuses:', error);
-      },
-    });
+  getStatuses() : string[] {
+    return this.statusStore.statuses();
   }
 
-  private getTickets() {
+  private loadStatuses() {
+    this.statusStore.loadStatuses();
+  }
+
+  private loadTickets() {
     this.ticketService.getTickets().subscribe({
       next: (tickets) => {
         tickets.sort((a, b) => a.id > b.id ? 1 : -1);
@@ -73,7 +72,7 @@ export class ListTicket {
 
   ticketDeleted(deleted: boolean) {
     if (deleted) {
-      this.getTickets();
+      this.loadTickets();
     }
   }
   

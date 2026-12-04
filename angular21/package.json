@@ -6,7 +6,9 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "pretty check" : "npx prettier --check .",
+    "pretty write" : "npx prettier --write ."
   },
   "private": true,
   "packageManager": "npm@11.6.2",
@@ -19,6 +21,8 @@
     "@angular/forms": "^21.2.0",
     "@angular/platform-browser": "^21.2.0",
     "@angular/router": "^21.2.0",
+    "@ngrx/operators": "^22.0.1",
+    "@ngrx/signals": "^21.1.1",
     "bootstrap": "^5.3.9",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"

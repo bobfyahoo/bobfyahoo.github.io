@@ -15,7 +15,7 @@
               [value]="t.status"
               (change)="onStatusChange(t, $event)"
             >
-              @for (opt of statuses(); track opt) {
+              @for (opt of getStatuses(); track opt) {
                 <option [value]="opt" [selected]="opt === t.status">
                   {{ opt }}
                 </option>

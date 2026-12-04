@@ -20,7 +20,7 @@
     <select id="statusSelect" class="form-control" required
       [(ngModel)]="ticket().status" (ngModelChange)="updateField('status', $event)">
       @if (isAddRoute()) { <option value="">Select status</option> }
-      @for (status of statuses(); track status) { <option [value]="status">{{status}}</option> }
+      @for (status of getStatuses(); track status) { <option [value]="status">{{status}}</option> }
     </select>
   </div>
   <div>

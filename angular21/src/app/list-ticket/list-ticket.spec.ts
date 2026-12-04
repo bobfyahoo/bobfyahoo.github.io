@@ -18,9 +18,9 @@ const mockTicket: Ticket = {
 
 // Mock implementation of TicketService
 const mockTicketService = {
-  getTickets: vi.fn().mockReturnValue(of([mockTicket])),
+  getTickets: vi.fn().mockReturnValue(of([{... mockTicket}])),
   getStatuses: vi.fn().mockReturnValue(of(['Open', 'In Progress', 'Closed'])),
-  updateTicket: vi.fn().mockReturnValue(of(mockTicket)),
+  updateTicket: vi.fn().mockReturnValue(of({... mockTicket})),
 };
 
 describe('ListTicket', () => {

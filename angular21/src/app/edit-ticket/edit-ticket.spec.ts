@@ -1,11 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { of, throwError } from 'rxjs';
+import { count, of, throwError } from 'rxjs';
 import { vi } from 'vitest';
 import { provideRouter, Router } from '@angular/router';
 
 import { EditTicket } from './edit-ticket';
 import { TicketService } from '../ticket.service';
 import { Ticket } from '../ticket.model';
+import { StatusStore } from '../store/status-store';
+import { signal } from '@angular/core';
 
 const mockTicket: Ticket = {
   id: 1,
@@ -16,12 +18,30 @@ const mockTicket: Ticket = {
 
 // Mock implementation of TicketService
 const mockTicketService = {
-  getTicket: vi.fn().mockReturnValue(of(mockTicket)),
+  getTicket: vi.fn().mockReturnValue(of({... mockTicket})),
   getStatuses: vi.fn().mockReturnValue(of(['Open', 'In Progress', 'Closed'])),
   getAssignees: vi.fn().mockReturnValue(of(['Alice', 'Bob'])),
-  createTicket: vi.fn().mockReturnValue(of(mockTicket)),
-  updateTicket: vi.fn().mockReturnValue(of(mockTicket)),
+  createTicket: vi.fn().mockReturnValue(of({... mockTicket})),
+  updateTicket: vi.fn().mockReturnValue(of({... mockTicket})),
 };
+
+function createMockStatusStore(overrides?: {
+  statuses?: string[];
+  isLoading?: boolean;
+}) {
+  const statuses = signal<string[]>(overrides?.statuses ?? []);
+  const isLoading = signal<boolean>(overrides?.isLoading ?? false);
+
+  return {
+    statuses,
+    isLoading,
+    count: signal(statuses().length),
+    sortedStatuses: signal([...statuses()].sort((a, b) => a.localeCompare(b))),
+    loadStatuses: vi.fn(),
+  };
+}
+
+const mockStatusStore = createMockStatusStore();
 
 describe('EditTicket', () => {
   let component: EditTicket;
@@ -36,7 +56,11 @@ describe('EditTicket', () => {
         provideRouter([]),
         { provide: TicketService, useValue: mockTicketService },
       ],
-    }).compileComponents();
+    }).overrideComponent(EditTicket, {
+        set: {
+          providers: [{ provide: StatusStore, useValue: mockStatusStore }],
+        },
+      }).compileComponents();
 
     router = TestBed.inject(Router);
     fixture = TestBed.createComponent(EditTicket);
@@ -55,7 +79,8 @@ describe('EditTicket', () => {
   it('should create and load initial ticket data', () => {
     expect(component).toBeTruthy();
     expect(mockTicketService.getTicket).toHaveBeenCalledWith('1');
-    expect(mockTicketService.getStatuses).toHaveBeenCalled();
+    expect(mockTicketService.getStatuses).not.toHaveBeenCalled(); 
+
     expect(mockTicketService.getAssignees).toHaveBeenCalled();
   });
 

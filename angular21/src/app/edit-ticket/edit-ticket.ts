@@ -5,18 +5,20 @@ import { NavigationEnd, Router } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map, startWith } from 'rxjs';
 import { FormsModule, NgModel } from '@angular/forms';
+import { StatusStore } from '../store/status-store';
 
 @Component({
   selector: 'app-edit-ticket',
   imports: [FormsModule],
   templateUrl: './edit-ticket.html',
   styleUrl: './edit-ticket.css',
+  providers: [StatusStore]
 })
 export class EditTicket {
   private readonly ticketService = inject(TicketService);
   protected readonly id = input.required<string>();
   protected readonly ticket = signal<Ticket>({ id: 0, summary: '', assignee: '', status: '' });
-  protected readonly statuses = signal<string[]>([]);
+  protected readonly statusStore = inject(StatusStore);
   protected readonly assignees = signal<string[]>([]);
   protected readonly error = signal<string | null>(null);
   
@@ -47,7 +49,9 @@ export class EditTicket {
     if (!this.isAddRoute()) {
       this.getTicket();
     }
-    this.getStatuses();
+    if (!this.statusStore.count()) {
+      this.loadStatuses();
+    }
     this.getAssignees();
   }
 
@@ -63,16 +67,12 @@ export class EditTicket {
     });
   }
 
-  private getStatuses() {
-    this.ticketService.getStatuses().subscribe({
-      next: (statuses) => {
-        this.statuses.set(statuses);
-      },
-      error: (error) => {
-        this.error.set('Error fetching statuses');
-        console.error('Error fetching statuses:', error);
-      },
-    });
+  getStatuses() : string[] {
+    return this.statusStore.statuses();
+  }
+
+  private loadStatuses() {
+    this.statusStore.loadStatuses();
   }
 
   private getTicket() {
