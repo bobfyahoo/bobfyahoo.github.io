@@ -8,6 +8,7 @@ import { TicketService } from '../ticket.service';
 import { Ticket } from '../ticket.model';
 import { StatusStore } from '../store/status-store';
 import { signal } from '@angular/core';
+import { AssigneeStore } from '../store/assignee-store';
 
 const mockTicket: Ticket = {
   id: 1,
@@ -43,6 +44,25 @@ function createMockStatusStore(overrides?: {
 
 const mockStatusStore = createMockStatusStore();
 
+
+function createMockAssigneeStore(overrides?: {
+  assignees?: string[];
+  isLoading?: boolean;
+}) {
+  const assignees = signal<string[]>(overrides?.assignees ?? []);
+  const isLoading = signal<boolean>(overrides?.isLoading ?? false);
+
+  return {
+    assignees: assignees,
+    isLoading,
+    count: signal(assignees().length),
+    sortedAssignees: signal([...assignees()].sort((a, b) => a.localeCompare(b))),
+    loadAssignees: vi.fn(),
+  };
+}
+
+const mockAssigneeStore = createMockAssigneeStore();
+
 describe('EditTicket', () => {
   let component: EditTicket;
   let fixture: ComponentFixture<EditTicket>;
@@ -58,7 +78,10 @@ describe('EditTicket', () => {
       ],
     }).overrideComponent(EditTicket, {
         set: {
-          providers: [{ provide: StatusStore, useValue: mockStatusStore }],
+          providers: [
+            { provide: StatusStore, useValue: mockStatusStore },
+            { provide: AssigneeStore, useValue: mockAssigneeStore }
+          ],
         },
       }).compileComponents();
 
@@ -80,8 +103,10 @@ describe('EditTicket', () => {
     expect(component).toBeTruthy();
     expect(mockTicketService.getTicket).toHaveBeenCalledWith('1');
     expect(mockTicketService.getStatuses).not.toHaveBeenCalled(); 
+    expect(mockTicketService.getAssignees).not.toHaveBeenCalled();
 
-    expect(mockTicketService.getAssignees).toHaveBeenCalled();
+    expect(mockStatusStore.loadStatuses).toHaveBeenCalled();
+    expect(mockAssigneeStore.loadAssignees).toHaveBeenCalled();
   });
 
   it('should call updateTicket and navigate home on save', () => {

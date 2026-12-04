@@ -12,7 +12,7 @@
     [(ngModel)]="ticket().assignee" 
     (ngModelChange)="updateField('assignee', $event)">
       @if (isAddRoute()) { <option value="">Select assignee</option> }
-      @for (assignee of assignees(); track assignee) { <option [value]="assignee">{{assignee}}</option> }
+      @for (assignee of getAssignees(); track assignee) { <option [value]="assignee">{{assignee}}</option> }
     </select>
   </div>
   <div class="mb-3">

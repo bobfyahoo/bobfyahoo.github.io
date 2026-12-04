@@ -6,20 +6,21 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map, startWith } from 'rxjs';
 import { FormsModule, NgModel } from '@angular/forms';
 import { StatusStore } from '../store/status-store';
+import { AssigneeStore } from '../store/assignee-store';
 
 @Component({
   selector: 'app-edit-ticket',
   imports: [FormsModule],
   templateUrl: './edit-ticket.html',
   styleUrl: './edit-ticket.css',
-  providers: [StatusStore]
+  providers: [StatusStore, AssigneeStore]
 })
 export class EditTicket {
   private readonly ticketService = inject(TicketService);
   protected readonly id = input.required<string>();
   protected readonly ticket = signal<Ticket>({ id: 0, summary: '', assignee: '', status: '' });
   protected readonly statusStore = inject(StatusStore);
-  protected readonly assignees = signal<string[]>([]);
+  protected readonly assigneeStore = inject(AssigneeStore);
   protected readonly error = signal<string | null>(null);
   
   private readonly router = inject(Router);
@@ -52,27 +53,25 @@ export class EditTicket {
     if (!this.statusStore.count()) {
       this.loadStatuses();
     }
-    this.getAssignees();
+    if (!this.assigneeStore.count()) {
+      this.loadAssignees();
+    }
   }
 
-  private getAssignees() {
-    this.ticketService.getAssignees().subscribe({
-      next: (assignees) => {
-        this.assignees.set(assignees);
-      },
-      error: (error) => {
-        this.error.set('Error fetching assignees');
-        console.error('Error fetching assignees:', error);
-      },
-    });
-  }
-
-  getStatuses() : string[] {
-    return this.statusStore.statuses();
+  private loadAssignees() {
+    this.assigneeStore.loadAssignees();
   }
 
   private loadStatuses() {
     this.statusStore.loadStatuses();
+  }
+  
+  getStatuses() : string[] {
+    return this.statusStore.statuses();
+  }
+  
+  getAssignees() : string[] {
+    return this.assigneeStore.assignees();
   }
 
   private getTicket() {
