@@ -4,19 +4,22 @@ import { TicketService } from '../ticket.service';
 import { Ticket } from '../ticket.model';
 import { DeleteTicket } from '../delete-ticket/delete-ticket';
 import { StatusStore } from '../store/status-store';
+import { Overlay } from '../overlay/overlay';
+import { finalize } from 'rxjs';
 
 @Component({
   selector: 'app-list-ticket',
-  imports: [RouterLink, RouterLinkActive, DeleteTicket],
+  imports: [RouterLink, RouterLinkActive, DeleteTicket, Overlay],
   templateUrl: './list-ticket.html',
   styleUrl: './list-ticket.css',
-  providers: [StatusStore]
+  providers: [StatusStore, Overlay]
 })
 export class ListTicket {
   private readonly ticketService = inject(TicketService);
   protected readonly tickets = signal<Ticket[]>([]);
   protected readonly error = signal<string | null>(null);
   protected readonly statusStore = inject(StatusStore);
+  readonly spin = signal<boolean>(false);
 
   deleteModal = viewChild(DeleteTicket);
   
@@ -37,7 +40,12 @@ export class ListTicket {
   }
 
   private loadTickets() {
-    this.ticketService.getTickets().subscribe({
+    this.spin.set(true);
+    this.ticketService.getTickets()
+    .pipe(
+        finalize(() => this.spin.set(false)),
+    )
+    .subscribe({
       next: (tickets) => {
         tickets.sort((a, b) => a.id > b.id ? 1 : -1);
         this.tickets.set(tickets);

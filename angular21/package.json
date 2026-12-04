@@ -7,6 +7,7 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
+    "test-one": "ng test --include src/app/button-spinner/button-spinner.spec.ts",
     "pretty check" : "npx prettier --check .",
     "pretty write" : "npx prettier --write ."
   },

@@ -1,0 +1,12 @@
+.overlay {
+  display: none; /* Change to block (or toggle an .is-active class) to show */
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.25); /* Light grey/dim tint */
+  z-index: 1000;
+  cursor: not-allowed;
+}
+
+.overlay.is-active {
+  display: block;
+}
