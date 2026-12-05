@@ -63,5 +63,77 @@
         });
         switchTab('chatbot');
     </script>
+
+    <div id="health-status" role="status" aria-live="polite">Checking system status...</div>
+
+    <script>
+        const button = document.getElementById('askChatbot');
+        const warningDiv = document.getElementById('server-warning');
+
+        (() => {
+            const healthUrl = "https://tickets-o4zg.onrender.com/actuator/health/liveness";
+
+            async function checkHealth() {
+            try {
+                const response = await fetch(healthUrl, {
+                method: "GET",
+                cache: "no-store"
+                });
+
+                console.log(
+                `[Health Check ${new Date().toLocaleTimeString()}]`,
+                response.ok ? "Online" : `HTTP ${response.status}`
+                );
+
+                if (!response.ok) {
+                    button.disabled = true;
+                    warningDiv.classList.remove("d-none");
+                } else {
+                    button.disabled = false;
+                    warningDiv.classList.add("d-none");
+                }   
+            } catch (error) {
+                console.error("[Health Check] Failed:", error);
+            }
+            }
+
+            checkHealth(); // Run immediately
+            setInterval(checkHealth, 50_000); // Repeat every 5 seconds
+        })();
+    </script>
+
+    <script>
+        var baseUrl = 'https://tickets-o4zg.onrender.com';
+        async function checkHealth(url = "/actuator/health", timeoutMs = 60000) {
+            const statusEl = document.getElementById("health-status");
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+            try {
+                const response = await fetch(baseUrl + url, {
+                    method: "GET",
+                    cache: "no-store",
+                    signal: controller.signal,
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const data = await response.json().catch(() => ({}));
+                statusEl.textContent = data.status ? `Service: ${data.status}` : "Service healthy";
+                statusEl.dataset.health = "ok";
+            } catch (err) {
+                statusEl.textContent = "Service unavailable";
+                statusEl.dataset.health = "error";
+            } finally {
+                clearTimeout(timer);
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            checkHealth();
+        });
+    </script>
 </body>
 </html>
