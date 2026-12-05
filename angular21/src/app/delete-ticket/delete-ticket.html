@@ -18,7 +18,7 @@
             <td>{{ ticket().id }}</td>
             <td>{{ ticket().summary }}</td>
             <td>{{ ticket().assignee }}</td>
-            <td>{{ ticket().status }}</td>
+            <td>{{ getStatusDescription(ticket().status) }}</td>
           </tbody>
         </table>
         @if (error()) { <div class="alert alert-danger mt-2 mb-0">{{error()}}</div> }

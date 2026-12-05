@@ -15,7 +15,7 @@ import {
 } from '@ngrx/signals'; 
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { tapResponse } from '@ngrx/operators';
-import { TicketService } from '../ticket.service';
+import { AssigneeService } from '../service/assignee.service';
 
 type AssigneeState = {
   assignees: string[];
@@ -35,14 +35,14 @@ export const AssigneeStore = signalStore(
       return assignees().sort((a, b) => a.localeCompare(b));
     }),
   })),
-  withMethods((store, ticketService = inject(TicketService)) => ({
+  withMethods((store, assigneeService = inject(AssigneeService)) => ({
     loadAssignees: rxMethod<void>(
       pipe(
         debounceTime(300),
         distinctUntilChanged(),
         tap(() => patchState(store, { isLoading: true })),
         switchMap(() => {
-          return ticketService.getAssignees().pipe(
+          return assigneeService.getAssignees().pipe(
             tapResponse({
               next: (assignees) => patchState(store, { assignees }),
               error: console.error,

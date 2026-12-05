@@ -3,8 +3,8 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "start": "http-server ./public -p 8080",
-    "start:open": "http-server ./public -p 8080 -o"
+    "start": "http-server ./public -p 8088",
+    "start:open": "http-server ./public -p 8088 -o"
   },
   "dependencies": {
     "bootstrap": "^5.3.8"

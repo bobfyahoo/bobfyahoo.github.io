@@ -1,6 +1,6 @@
 import { Component, computed, inject, input, signal, viewChildren } from '@angular/core';
-import { TicketService } from '../ticket.service';
-import { Ticket } from '../ticket.model';
+import { TicketService } from '../service/ticket.service';
+import { Ticket } from '../model/ticket.model';
 import { NavigationEnd, Router } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, finalize, map, startWith } from 'rxjs';
@@ -8,6 +8,7 @@ import { FormsModule, NgModel } from '@angular/forms';
 import { StatusStore } from '../store/status-store';
 import { AssigneeStore } from '../store/assignee-store';
 import { ButtonSpinner } from '../button-spinner/button-spinner';
+import { Status } from '../model/status.model';
 
 @Component({
   selector: 'app-edit-ticket',
@@ -68,7 +69,7 @@ export class EditTicket {
     this.statusStore.loadStatuses();
   }
   
-  getStatuses() : string[] {
+  getStatuses() : Status[] {
     return this.statusStore.statuses();
   }
   

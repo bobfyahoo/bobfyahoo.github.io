@@ -15,10 +15,11 @@ import {
 } from '@ngrx/signals'; 
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { tapResponse } from '@ngrx/operators';
-import { TicketService } from '../ticket.service';
+import { StatusService } from '../service/status.service';
+import { Status } from '../model/status.model';
 
 type StatusState = {
-  statuses: string[];
+  statuses: Status[];
   isLoading: boolean;
 };
 
@@ -32,17 +33,17 @@ export const StatusStore = signalStore(
   withComputed(({ statuses }) => ({
     count: computed(() => statuses().length),
     sortedStatuses: computed(() => {
-      return statuses().sort((a, b) => a.localeCompare(b));
+      return statuses().sort((a, b) => a.code.localeCompare(b.code));
     }),
   })),
-  withMethods((store, ticketService = inject(TicketService)) => ({
+  withMethods((store, statusService = inject(StatusService)) => ({
     loadStatuses: rxMethod<void>(
       pipe(
         debounceTime(300),
         distinctUntilChanged(),
         tap(() => patchState(store, { isLoading: true })),
         switchMap(() => {
-          return ticketService.getStatuses().pipe(
+          return statusService.getStatuses().pipe(
             tapResponse({
               next: (statuses) => patchState(store, { statuses }),
               error: console.error,

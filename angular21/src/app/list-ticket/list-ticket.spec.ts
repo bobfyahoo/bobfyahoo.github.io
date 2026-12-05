@@ -4,8 +4,8 @@ import { vi } from 'vitest';
 import { provideRouter, Router } from '@angular/router';
 
 import { ListTicket } from './list-ticket';
-import { TicketService } from '../ticket.service';
-import { Ticket } from '../ticket.model';
+import { TicketService } from '../service/ticket.service';
+import { Ticket } from '../model/ticket.model';
 import { DeleteTicket } from '../delete-ticket/delete-ticket';
 import { By } from '@angular/platform-browser';
 

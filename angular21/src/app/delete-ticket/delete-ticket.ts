@@ -1,15 +1,18 @@
 import { afterNextRender, Component, ElementRef, inject, output, signal, viewChild } from '@angular/core';
-import { TicketService } from '../ticket.service';
+import { TicketService } from '../service/ticket.service';
 import { Router } from '@angular/router';
 import { Modal } from 'bootstrap'; 
-import { Ticket } from '../ticket.model';
+import { Ticket } from '../model/ticket.model';
 import { ButtonSpinner } from '../button-spinner/button-spinner';
+import { StatusStore } from '../store/status-store';
+import { Status } from '../model/status.model';
 
 @Component({
   selector: 'app-delete-ticket',
   imports: [ButtonSpinner],
   templateUrl: './delete-ticket.html',
   styleUrl: './delete-ticket.css',
+  providers: [StatusStore]  
 })
 export class DeleteTicket {
   private readonly ticketService = inject(TicketService);
@@ -17,6 +20,7 @@ export class DeleteTicket {
   protected readonly error = signal<string | null>(null);
   protected readonly deleted = output<boolean>();
   protected readonly spinner = signal<boolean>(false);
+  protected readonly statusStore = inject(StatusStore);
 
   protected readonly ticket = signal<Ticket>({id: -1,summary: '',assignee: '',status: ''});
 
@@ -39,6 +43,23 @@ export class DeleteTicket {
       el.addEventListener('shown.bs.modal', this.onShown);
       el.addEventListener('hidden.bs.modal', this.onHidden);
     });
+
+    if (!this.statusStore.count()) {
+      this.loadStatuses();
+    }
+  }
+
+  private loadStatuses() {
+    this.statusStore.loadStatuses();
+  }
+  
+  getStatuses() : Status[] {
+    return this.statusStore.statuses();
+  }
+
+  getStatusDescription(code: string) : string {
+     const status = this.statusStore.statuses().find(status => status.code === code);
+     return !!status ? status?.description : code;
   }
 
   deleteTicket() {
@@ -64,6 +85,7 @@ export class DeleteTicket {
   }
 
   hide(): void {
+    this.error.set(null);
     this.bsModal?.hide();
   }
 

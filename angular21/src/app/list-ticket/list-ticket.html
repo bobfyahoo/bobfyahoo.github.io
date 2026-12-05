@@ -16,8 +16,8 @@
               (change)="onStatusChange(t, $event)"
             >
               @for (opt of getStatuses(); track opt) {
-                <option [value]="opt" [selected]="opt === t.status">
-                  {{ opt }}
+                <option [value]="opt.code" [selected]="opt.code === t.status">
+                  {{ opt.description }}
                 </option>
               }
             </select>

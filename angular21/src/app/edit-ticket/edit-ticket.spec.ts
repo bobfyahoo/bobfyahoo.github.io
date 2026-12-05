@@ -4,8 +4,8 @@ import { vi } from 'vitest';
 import { provideRouter, Router } from '@angular/router';
 
 import { EditTicket } from './edit-ticket';
-import { TicketService } from '../ticket.service';
-import { Ticket } from '../ticket.model';
+import { TicketService } from '../service/ticket.service';
+import { Ticket } from '../model/ticket.model';
 import { StatusStore } from '../store/status-store';
 import { signal } from '@angular/core';
 import { AssigneeStore } from '../store/assignee-store';
