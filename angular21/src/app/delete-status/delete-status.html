@@ -1,0 +1,32 @@
+<div #deleteModal id="deleteModal" class="modal" tabindex="-1" 
+            aria-labelledby="deleteModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="deleteModalLabel">Are you sure you want to delete this Status?</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <table class="w-100">
+          <thead>
+            <th width="20%">Id</th>
+            <th width="20%">Code</th>
+            <th width="40%" class="text-wrap text-break">Description</th>
+            <th width="20%">Active</th>
+          </thead>
+          <tbody>
+            <td>{{ status().id }}</td>
+            <td>{{ status().code }}</td>
+            <td>{{ status().description }}</td>
+            <td>{{ status().active ? 'Yes' : 'No' }}</td>
+          </tbody>
+        </table>
+        @if (error()) { <div class="alert alert-danger mt-2 mb-0">{{error()}}</div> }
+      </div>
+      <div class="modal-footer">
+        <button-spinner label="Close" [spin]="spinner()" classList="btn btn-light btn-outline-secondary" data-bs-dismiss="modal" />
+        <button-spinner label="Delete Status" [spin]="spinner()" classList="btn btn-primary" (clicked)="deleteStatus()" />
+      </div>
+    </div>
+  </div>
+</div>

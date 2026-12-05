@@ -1,0 +1,26 @@
+@if (error()) { <div class="alert alert-danger">{{error()}}</div> }
+<div class="card p-3">
+  <div class="mb-2">
+    <label for="codeInput" class="form-label"><strong>Code</strong></label>
+    <input id="codeInput" class="form-control" placeholder="Code"  required maxlength="20"
+        [(ngModel)]="status().code"
+        (ngModelChange)="updateField('code', $event)">
+  </div>
+  <div class="mb-2">
+    <label for="descriptionInput" class="form-label"><strong>Description</strong></label>
+    <input id="descriptionInput" class="form-control" placeholder="Description"  required maxlength="255"
+        [(ngModel)]="status().description"
+        (ngModelChange)="updateField('description', $event)">
+  </div>
+  <div class="mb-2">
+    <label for="activeInput" class="form-label"><strong>Active</strong></label>
+    <input type="checkbox" id="activeInput" class="ms-2" 
+        [checked]="status().active" 
+        [(ngModel)]="status().active" 
+        (ngModelChange)="updateField('active', $event)">    
+  </div>
+  <div>
+    <button-spinner label="Save" [spin]="spinner()" classList="btn btn-success me-2"  (clicked)="onSave($event)" />
+    <button-spinner label="Cancel" [spin]="spinner()" classList="btn btn-light btn-outline-secondary"  (clicked)="routeHome()" />
+  </div>
+</div>

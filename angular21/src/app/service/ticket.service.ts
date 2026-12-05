@@ -6,35 +6,34 @@ import { TicketRequestBody, Ticket } from '../model/ticket.model';
 @Injectable({ providedIn: 'root' })
 export class TicketService {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'https://tickets-o4zg.onrender.com/api/v3';
-  private readonly ticketUrl = this.apiUrl + '/ticket';
+  private readonly apiUrl = 'https://tickets-o4zg.onrender.com/api/v3/ticket';
 
   getTickets(): Observable<Ticket[]> {
-    return this.http.get<Ticket[]>(this.ticketUrl).pipe(
+    return this.http.get<Ticket[]>(this.apiUrl).pipe(
       catchError(this.handleError),
     );
   }
 
   getTicket(id: string | number): Observable<Ticket> {
-    return this.http.get<Ticket>(`${this.ticketUrl}/${id}`).pipe(
+    return this.http.get<Ticket>(`${this.apiUrl}/${id}`).pipe(
       catchError(this.handleError),
     );
   }
 
   createTicket(payload: TicketRequestBody): Observable<Ticket> {
-    return this.http.post<Ticket>(this.ticketUrl, payload).pipe(
+    return this.http.post<Ticket>(this.apiUrl, payload).pipe(
       catchError(this.handleError),
     );
   }
 
   updateTicket(payload: Ticket): Observable<Ticket> {
-    return this.http.put<Ticket>(`${this.ticketUrl}/${payload.id}`, payload).pipe(
+    return this.http.put<Ticket>(`${this.apiUrl}/${payload.id}`, payload).pipe(
       catchError(this.handleError),
     );
   }
 
   deleteTicket(id: string | number): Observable<void> {
-    return this.http.delete<void>(`${this.ticketUrl}/${id}`).pipe(
+    return this.http.delete<void>(`${this.apiUrl}/${id}`).pipe(
       catchError(this.handleError),
     );
   }

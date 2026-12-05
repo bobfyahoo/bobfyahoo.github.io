@@ -1,0 +1,27 @@
+<div>
+<button class="btn btn-sm btn-primary" routerLink="/add-status" routerLinkActive="active">Add Status</button>
+<div class="float-end">
+  <button class="btn btn-sm btn-link " routerLink="/" routerLinkActive="active">Ticket Page</button>
+  <button class="btn btn-sm btn-link " routerLink="/assignee" routerLinkActive="active">Assignee Page</button>
+</div>
+<table class="table align-middle">
+  <thead><tr><th>Id</th><th>Code</th><th>Description</th><th>Actions</th></tr></thead>
+  <tbody>
+    @for (t of statuses(); track t.id) {
+      <tr>
+        <td width="10%">{{ t.id }}</td>
+        <td width="20%">{{ t.code }}</td>
+        <td width="30%">{{ t.description }}</td>
+        <td width="10%" class="ps-0">
+          <button class="btn btn-sm btn-link" routerLink="/edit-status/{{ t.id }}" routerLinkActive="active">Edit</button>
+          <button type="button" class="btn btn-sm btn-link text-danger" 
+              data-bs-toggle="modal" data-bs-target="#deleteModal" 
+              (click)="openDeleteModal($event, t)">Delete</button>
+        </td>
+      </tr> 
+    }
+  </tbody>
+</table>
+</div>
+<delete-status (deleted)="statusDeleted($event)"/>
+<overlay [spin]="spin()"/>

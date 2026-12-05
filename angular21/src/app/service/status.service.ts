@@ -2,7 +2,6 @@ import { inject, Injectable, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Observable, catchError, of, map, throwError } from 'rxjs';
 import { StatusRequestBody, Status } from '../model/status.model';
-import { toObservable } from '@angular/core/rxjs-interop';
 
 @Injectable({ providedIn: 'root' })
 export class StatusService {
@@ -15,6 +14,12 @@ export class StatusService {
     );
   }
 
+  getStatus(id: string | number): Observable<Status> {
+    return this.http.get<Status>(`${this.apiUrl}/${id}`).pipe(
+      catchError(this.handleError),
+    );
+  }
+  
   createStatus(payload: StatusRequestBody): Observable<Status> {
     return this.http.post<Status>(this.apiUrl, payload).pipe(
       catchError(this.handleError),
