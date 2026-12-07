@@ -4,6 +4,7 @@ import { Modal } from 'bootstrap';
 import { ButtonSpinner } from '../button-spinner/button-spinner';
 import { Status } from '../model/status.model';
 import { StatusService } from '../service/status.service';
+import { finalize } from 'rxjs';
 
 @Component({
   selector: 'delete-status',
@@ -44,7 +45,11 @@ export class DeleteStatus {
   }
 
   deleteStatus() {
-    this.statusService.deleteStatus(this.status().id).subscribe({
+    this.statusService.deleteStatus(this.status().id)
+    .pipe(
+      finalize(() => this.spinner.set(false)),
+    )
+    .subscribe({
       next: () => {
         this.routeHome();
         this.hide();

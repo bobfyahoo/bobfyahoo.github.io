@@ -6,6 +6,7 @@ import { Ticket } from '../model/ticket.model';
 import { ButtonSpinner } from '../button-spinner/button-spinner';
 import { StatusStore } from '../store/status-store';
 import { Status } from '../model/status.model';
+import { finalize } from 'rxjs';
 
 @Component({
   selector: 'app-delete-ticket',
@@ -63,7 +64,11 @@ export class DeleteTicket {
   }
 
   deleteTicket() {
-    this.ticketService.deleteTicket(this.ticket().id).subscribe({
+    this.ticketService.deleteTicket(this.ticket().id)
+    .pipe(
+      finalize(() => this.spinner.set(false)),
+    )
+    .subscribe({
       next: () => {
         this.routeHome();
         this.hide();

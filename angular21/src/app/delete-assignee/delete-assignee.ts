@@ -4,6 +4,7 @@ import { Modal } from 'bootstrap';
 import { ButtonSpinner } from '../button-spinner/button-spinner';
 import { Assignee } from '../model/assignee.model';
 import { AssigneeService } from '../service/assignee.service';
+import { finalize } from 'rxjs';
 
 @Component({
   selector: 'delete-assignee',
@@ -44,7 +45,12 @@ export class DeleteAssignee {
   }
 
   deleteAssignee() {
-    this.assigneeService.deleteAssignee(this.assignee().id).subscribe({
+    this.spinner.set(true);
+    this.assigneeService.deleteAssignee(this.assignee().id)
+    .pipe(
+      finalize(() => this.spinner.set(false)),
+    )
+    .subscribe({
       next: () => {
         this.routeHome();
         this.hide();
