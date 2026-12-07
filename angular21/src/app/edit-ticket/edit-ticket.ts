@@ -9,6 +9,7 @@ import { StatusStore } from '../store/status-store';
 import { AssigneeStore } from '../store/assignee-store';
 import { ButtonSpinner } from '../button-spinner/button-spinner';
 import { Status } from '../model/status.model';
+import { Assignee } from '../model/assignee.model';
 
 @Component({
   selector: 'app-edit-ticket',
@@ -73,7 +74,7 @@ export class EditTicket {
     return this.statusStore.statuses();
   }
   
-  getAssignees() : string[] {
+  getAssignees() : Assignee[] {
     return this.assigneeStore.assignees();
   }
 

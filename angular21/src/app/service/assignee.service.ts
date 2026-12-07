@@ -2,16 +2,20 @@ import { inject, Injectable, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Observable, catchError, of, map, throwError } from 'rxjs';
 import { Assignee, AssigneeRequestBody } from '../model/assignee.model';
-import { toObservable } from '@angular/core/rxjs-interop';
 
 @Injectable({ providedIn: 'root' })
 export class AssigneeService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = 'https://tickets-o4zg.onrender.com/api/v3/assignee'; 
 
-  getAssignees(): Observable<string[]> {
+  getAssignees(): Observable<Assignee[]> {
     return this.http.get<Assignee[]>(this.apiUrl).pipe(
-      map((assignees : Assignee[]) => assignees.map(asgn => asgn.name)),
+      catchError(this.handleError),
+    );
+  }
+
+  getAssignee(id: string | number): Observable<Assignee> {
+    return this.http.get<Assignee>(`${this.apiUrl}/${id}`).pipe(
       catchError(this.handleError),
     );
   }

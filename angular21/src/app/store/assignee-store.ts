@@ -16,9 +16,10 @@ import {
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { tapResponse } from '@ngrx/operators';
 import { AssigneeService } from '../service/assignee.service';
+import { Assignee } from '../model/assignee.model';
 
 type AssigneeState = {
-  assignees: string[];
+  assignees: Assignee[];
   isLoading: boolean;
 };
 
@@ -32,7 +33,7 @@ export const AssigneeStore = signalStore(
   withComputed(({ assignees }) => ({
     count: computed(() => assignees().length),
     sortedAssignees: computed(() => {
-      return assignees().sort((a, b) => a.localeCompare(b));
+      return assignees().sort((a, b) => a.name.localeCompare(b.name));
     }),
   })),
   withMethods((store, assigneeService = inject(AssigneeService)) => ({

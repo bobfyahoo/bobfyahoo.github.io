@@ -3,90 +3,50 @@ import { count, of, throwError } from 'rxjs';
 import { vi } from 'vitest';
 import { provideRouter, Router } from '@angular/router';
 
-import { EditTicket } from './edit-ticket';
-import { TicketService } from '../service/ticket.service';
-import { Ticket } from '../model/ticket.model';
-import { StatusStore } from '../store/status-store';
+import { EditStatus } from './edit-status';
+import { StatusService } from '../service/status.service';
+import { Status } from '../model/status.model';
 import { signal } from '@angular/core';
-import { AssigneeStore } from '../store/assignee-store';
 
-const mockTicket: Ticket = {
+const mockStatus: Status = {
   id: 1,
-  summary: 'Fix login bug',
-  assignee: 'Alice',
-  status: 'Open',
+  code: 'Open',
+  description: 'Fix login bug',
+  active: true,
 };
 
-// Mock implementation of TicketService
-const mockTicketService = {
-  getTicket: vi.fn().mockReturnValue(of({... mockTicket})),
+// Mock implementation of StatusService
+const mockStatusService = {
+  getStatus: vi.fn().mockReturnValue(of({... mockStatus})),
   getStatuses: vi.fn().mockReturnValue(of(['Open', 'In Progress', 'Closed'])),
   getAssignees: vi.fn().mockReturnValue(of(['Alice', 'Bob'])),
-  createTicket: vi.fn().mockReturnValue(of({... mockTicket})),
-  updateTicket: vi.fn().mockReturnValue(of({... mockTicket})),
+  createStatus: vi.fn().mockReturnValue(of({... mockStatus})),
+  updateStatus: vi.fn().mockReturnValue(of({... mockStatus})),
 };
 
-function createMockStatusStore(overrides?: {
-  statuses?: string[];
-  isLoading?: boolean;
-}) {
-  const statuses = signal<string[]>(overrides?.statuses ?? []);
-  const isLoading = signal<boolean>(overrides?.isLoading ?? false);
-
-  return {
-    statuses,
-    isLoading,
-    count: signal(statuses().length),
-    sortedStatuses: signal([...statuses()].sort((a, b) => a.localeCompare(b))),
-    loadStatuses: vi.fn(),
-  };
-}
-
-const mockStatusStore = createMockStatusStore();
-
-
-function createMockAssigneeStore(overrides?: {
-  assignees?: string[];
-  isLoading?: boolean;
-}) {
-  const assignees = signal<string[]>(overrides?.assignees ?? []);
-  const isLoading = signal<boolean>(overrides?.isLoading ?? false);
-
-  return {
-    assignees: assignees,
-    isLoading,
-    count: signal(assignees().length),
-    sortedAssignees: signal([...assignees()].sort((a, b) => a.localeCompare(b))),
-    loadAssignees: vi.fn(),
-  };
-}
-
-const mockAssigneeStore = createMockAssigneeStore();
-
-describe('EditTicket', () => {
-  let component: EditTicket;
-  let fixture: ComponentFixture<EditTicket>;
+describe('EditStatus', () => {
+  let component: EditStatus;
+  let fixture: ComponentFixture<EditStatus>;
   let router: Router;
 
   beforeEach(async () => {
     vi.clearAllMocks();
     await TestBed.configureTestingModule({
-      imports: [EditTicket],
+      imports: [EditStatus],
       providers: [
         provideRouter([]),
-        { provide: TicketService, useValue: mockTicketService },
+        { provide: StatusService, useValue: mockStatusService },
       ],
-    }).overrideComponent(EditTicket, {
+    }).overrideComponent(EditStatus, {
         set: {
           providers: [
-            { provide: StatusStore, useValue: mockStatusStore },
-            { provide: AssigneeStore, useValue: mockAssigneeStore }
+            // mock stores here 
           ],
         },
       }).compileComponents();
 
     router = TestBed.inject(Router);
-    fixture = TestBed.createComponent(EditTicket);
+    fixture = TestBed.createComponent(EditStatus);
     component = fixture.componentInstance;
 
     fixture.componentRef.setInput('id', '1');
@@ -101,25 +61,19 @@ describe('EditTicket', () => {
 
   it('should create and load initial ticket data', () => {
     expect(component).toBeTruthy();
-    expect(mockTicketService.getTicket).toHaveBeenCalledWith('1');
-    expect(mockTicketService.getStatuses).not.toHaveBeenCalled(); 
-    expect(mockTicketService.getAssignees).not.toHaveBeenCalled();
-
-    expect(mockStatusStore.loadStatuses).toHaveBeenCalled();
-    expect(mockAssigneeStore.loadAssignees).toHaveBeenCalled();
   });
 
-  it('should call updateTicket and navigate home on save', () => {
+  it('should call updateStatus and navigate home on save', () => {
     const navigateSpy = vi.spyOn(router, 'navigate');
 
     component.onSave(new Event('submit'));
 
-    expect(mockTicketService.updateTicket).toHaveBeenCalledWith(mockTicket);
+    expect(mockStatusService.updateStatus).toHaveBeenCalledWith(mockStatus);
     expect(navigateSpy).toHaveBeenCalledWith(['/']);
   });
 
-  it('should set error signal if getTicket fails', () => {
-    mockTicketService.getTicket.mockReturnValueOnce(
+  it('should set error signal if getStatus fails', () => {
+    mockStatusService.getStatus.mockReturnValueOnce(
       throwError(() => new Error('Network error')),
     );
 

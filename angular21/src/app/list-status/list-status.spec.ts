@@ -13,6 +13,7 @@ const mockStatus: Status = {
   id: 1,
   description: 'Fix login bug',
   code: 'Open',
+  active: true
 };
 
 // Mock implementation of StatusService
@@ -51,6 +52,7 @@ describe('ListStatus', () => {
       id: 2,
       description: 'UI alignment',
       code: 'Open',
+      active: true
     };
 
     fixture.detectChanges(); // Ensures viewChild(DeleteStatus) is resolved

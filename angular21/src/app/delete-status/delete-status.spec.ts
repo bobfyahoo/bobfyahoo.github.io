@@ -11,6 +11,7 @@ const mockStatus: Status = {
   id: 1,
   description: 'Fix login bug',
   code: 'Open',
+  active: true
 };
 
 // Mock implementation of StatusService

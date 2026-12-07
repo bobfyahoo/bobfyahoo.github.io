@@ -17,7 +17,7 @@ import { StatusService } from '../service/status.service';
 export class EditStatus {
   private readonly statusService = inject(StatusService);
   protected readonly id = input.required<string>(); 
-  protected readonly status = signal<Status>({ id: 0, code: '', description: '', active: true });
+  protected readonly status = signal<Status>({ id: 0, code: '', description: '', active: false });
   protected readonly error = signal<string | null>(null);
   protected readonly spinner = signal<boolean>(false);
 

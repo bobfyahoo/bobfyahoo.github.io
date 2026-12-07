@@ -1,0 +1,27 @@
+<div>
+<button class="btn btn-sm btn-primary" routerLink="/add-assignee" routerLinkActive="active">Add Assignee</button>
+<div class="float-end">
+  <button class="btn btn-sm btn-link " routerLink="/" routerLinkActive="active">Ticket Page</button>
+  <button class="btn btn-sm btn-link " routerLink="/assignee" routerLinkActive="active">Assignee Page</button>
+</div>
+<table class="table align-middle">
+  <thead><tr><th>Id</th><th>Name</th><th>Email</th><th>Actions</th></tr></thead>
+  <tbody>
+    @for (t of assigneees(); track t.id) {
+      <tr>
+        <td width="10%">{{ t.id }}</td>
+        <td width="20%">{{ t.name }}</td>
+        <td width="30%">{{ t.email }}</td>
+        <td width="10%" class="ps-0">
+          <button class="btn btn-sm btn-link" routerLink="/edit-assignee/{{ t.id }}" routerLinkActive="active">Edit</button>
+          <button type="button" class="btn btn-sm btn-link text-danger" 
+              data-bs-toggle="modal" data-bs-target="#deleteModal" 
+              (click)="openDeleteModal($event, t)">Delete</button>
+        </td>
+      </tr> 
+    }
+  </tbody>
+</table>
+</div>
+<delete-assignee (deleted)="assigneeDeleted($event)"/>
+<overlay [spin]="spin()"/>

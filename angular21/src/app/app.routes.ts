@@ -3,6 +3,8 @@ import { EditTicket } from './edit-ticket/edit-ticket';
 import { ListTicket } from './list-ticket/list-ticket';
 import { ListStatus } from './list-status/list-status';
 import { EditStatus } from './edit-status/edit-status';
+import { ListAssignee } from './list-assignee/list-assignee';
+import { EditAssignee } from './edit-assignee/edit-assignee';
 
 export const routes: Routes = [
   {
@@ -34,5 +36,20 @@ export const routes: Routes = [
     path: 'edit-status/:id',
     component: EditStatus,
     title: 'Edit Status',
+  },
+    {
+    path: 'assignee',
+    component: ListAssignee,
+    title: 'Assignee Admin',
+  },
+  {
+    path: 'add-assignee',
+    component: EditAssignee,
+    title: 'Add Assignee',
+  },
+  {
+    path: 'edit-assignee/:id',
+    component: EditAssignee,
+    title: 'Edit Assignee',
   },
 ];
