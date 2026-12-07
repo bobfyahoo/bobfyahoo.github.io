@@ -10,9 +10,9 @@ import { signal } from '@angular/core';
 
 const mockAssignee: Assignee = {
   id: 1,
-  code: 'Open',
-  description: 'Fix login bug',
-  active: true,
+  name: 'joe',
+  email: 'joe@joe.com',
+  active: true
 };
 
 // Mock implementation of AssigneeService
@@ -63,13 +63,13 @@ describe('EditAssignee', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should call updateAssignee and navigate home on save', () => {
+  it('should call updateAssignee and navigate /assignee on save', () => {
     const navigateSpy = vi.spyOn(router, 'navigate');
 
     component.onSave(new Event('submit'));
 
     expect(mockAssigneeService.updateAssignee).toHaveBeenCalledWith(mockAssignee);
-    expect(navigateSpy).toHaveBeenCalledWith(['/']);
+    expect(navigateSpy).toHaveBeenCalledWith(['/assignee']);
   });
 
   it('should set error signal if getAssignee fails', () => {
@@ -80,6 +80,6 @@ describe('EditAssignee', () => {
     // Re-run ngOnInit to test the error path
     component.ngOnInit();
 
-    expect(component['error']()).toBe('Error fetching ticket');
+    expect(component['error']()).toBe('Error fetching assignee');
   });
 });

@@ -91,7 +91,7 @@ describe('DeleteStatus', () => {
     component.deleteStatus(); 
 
     expect(mockStatusService.deleteStatus).toHaveBeenCalledWith(mockStatus.id);
-    expect(navigateSpy).toHaveBeenCalledWith(['/']);
+    expect(navigateSpy).toHaveBeenCalledWith(['/status']);
   });
 
   it('should set error signal if deleteStatus fails', () => {

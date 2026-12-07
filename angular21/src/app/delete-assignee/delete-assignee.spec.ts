@@ -3,46 +3,46 @@ import { of, throwError } from 'rxjs';
 import { vi } from 'vitest';
 import { provideRouter, Router } from '@angular/router';
 
-import { DeleteStatus } from './delete-status';
-import { StatusService } from '../service/status.service';
-import { Status } from '../model/status.model';
+import { DeleteAssignee } from './delete-assignee';
+import { AssigneeService } from '../service/assignee.service';
+import { Assignee } from '../model/assignee.model';
 
-const mockStatus: Status = {
+const mockAssignee: Assignee = {
   id: 1,
-  description: 'Fix login bug',
-  code: 'Open',
+  name: 'joe',
+  email: 'joe@joe.com',
   active: true
 };
 
-// Mock implementation of StatusService
-const mockStatusService = {
-  deleteStatus: vi.fn().mockReturnValue(of(mockStatus)),
+// Mock implementation of AssigneeService
+const mockAssigneeService = {
+  deleteAssignee: vi.fn().mockReturnValue(of(mockAssignee)),
 };
 
-describe('DeleteStatus', () => {
-  let component: DeleteStatus;
-  let fixture: ComponentFixture<DeleteStatus>;
+describe('DeleteAssignee', () => {
+  let component: DeleteAssignee;
+  let fixture: ComponentFixture<DeleteAssignee>;
   let router: Router;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DeleteStatus],
+      imports: [DeleteAssignee],
       providers: [
         provideRouter([]),
-        { provide: StatusService, useValue: mockStatusService },
+        { provide: AssigneeService, useValue: mockAssigneeService },
       ],
     }).compileComponents();
 
     router = TestBed.inject(Router);
-    fixture = TestBed.createComponent(DeleteStatus);
+    fixture = TestBed.createComponent(DeleteAssignee);
     component = fixture.componentInstance;
 
-    component['status'].set(mockStatus);
+    component['assignee'].set(mockAssignee);
     fixture.detectChanges();
 
     await fixture.whenStable();
 
-    expect(component['status']().id).toBe(1);
+    expect(component['assignee']().id).toBe(1);
   });
 
   it('should create', () => {
@@ -50,7 +50,7 @@ describe('DeleteStatus', () => {
   });
 
   it('should show modal', () => {
-    component.show(mockStatus);
+    component.show(mockAssignee);
     fixture.detectChanges();
 
     expect(component).toBeTruthy();
@@ -64,7 +64,7 @@ describe('DeleteStatus', () => {
   });
 
   it('should show the Bootstrap modal when show() is called', () => {
-    component.show(mockStatus);
+    component.show(mockAssignee);
     fixture.detectChanges();
 
     const modalEl = fixture.nativeElement.querySelector('.modal') as HTMLElement;
@@ -74,7 +74,7 @@ describe('DeleteStatus', () => {
   });
 
   it('should hide the Bootstrap modal when hide() is called', () => {
-    component.show(mockStatus);
+    component.show(mockAssignee);
     fixture.detectChanges();
 
     component.hide();
@@ -85,23 +85,23 @@ describe('DeleteStatus', () => {
     expect(modalEl.style.display).toBe('none');
   });
 
-  it('should call deleteStatus and navigate home on delete', () => {
+  it('should call deleteAssignee and navigate home on delete', () => {
     const navigateSpy = vi.spyOn(router, 'navigate');
 
-    component.deleteStatus(); 
+    component.deleteAssignee(); 
 
-    expect(mockStatusService.deleteStatus).toHaveBeenCalledWith(mockStatus.id);
-    expect(navigateSpy).toHaveBeenCalledWith(['/']);
+    expect(mockAssigneeService.deleteAssignee).toHaveBeenCalledWith(mockAssignee.id);
+    expect(navigateSpy).toHaveBeenCalledWith(['/assignee']);
   });
 
-  it('should set error signal if deleteStatus fails', () => {
-    mockStatusService.deleteStatus.mockReturnValueOnce(
+  it('should set error signal if deleteAssignee fails', () => {
+    mockAssigneeService.deleteAssignee.mockReturnValueOnce(
       throwError(() => new Error('Network error')),
     );
 
-    // Re-run deleteStatus to test the error path
-    component.deleteStatus();
+    // Re-run deleteAssignee to test the error path
+    component.deleteAssignee();
 
-    expect(component['error']()).toBe('Error deleting status');
+    expect(component['error']()).toBe('Error deleting assignee');
   });
 });

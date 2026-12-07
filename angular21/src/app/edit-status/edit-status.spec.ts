@@ -63,13 +63,13 @@ describe('EditStatus', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should call updateStatus and navigate home on save', () => {
+  it('should call updateStatus and navigate /status on save', () => {
     const navigateSpy = vi.spyOn(router, 'navigate');
 
     component.onSave(new Event('submit'));
 
     expect(mockStatusService.updateStatus).toHaveBeenCalledWith(mockStatus);
-    expect(navigateSpy).toHaveBeenCalledWith(['/']);
+    expect(navigateSpy).toHaveBeenCalledWith(['/status']);
   });
 
   it('should set error signal if getStatus fails', () => {
@@ -80,6 +80,6 @@ describe('EditStatus', () => {
     // Re-run ngOnInit to test the error path
     component.ngOnInit();
 
-    expect(component['error']()).toBe('Error fetching ticket');
+    expect(component['error']()).toBe('Error fetching status');
   });
 });

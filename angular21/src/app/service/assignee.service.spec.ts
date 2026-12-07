@@ -36,8 +36,8 @@ describe('AssigneeService', () => {
     httpMock.verify();
   });
 
-  it('should fetch assignees via GET and map them to names', () => {
-    let result: string[] | undefined;
+  it('should fetch assignees via GET', () => {
+    let result: Assignee[] | undefined;
 
     service.getAssignees().subscribe((names) => {
       result = names;
@@ -47,7 +47,7 @@ describe('AssigneeService', () => {
     expect(req.request.method).toBe('GET');
     req.flush(mockAssignees);
 
-    expect(result).toEqual(['Alice', 'Bob']);
+    expect(result).toEqual([{ id: 1, name: 'Alice' },{ id: 2, name: 'Bob' }]);
   });
 
   it('should create an assignee via POST', () => {

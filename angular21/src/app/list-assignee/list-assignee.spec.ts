@@ -18,7 +18,7 @@ const mockAssignee: Assignee = {
 
 // Mock implementation of AssigneeService
 const mockAssigneeService = {
-  getAssigneees: vi.fn().mockReturnValue(of([{... mockAssignee}])),
+  getAssignees: vi.fn().mockReturnValue(of([{... mockAssignee}])),
   updateAssignee: vi.fn().mockReturnValue(of({... mockAssignee})),
 };
 
