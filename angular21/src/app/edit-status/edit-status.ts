@@ -29,9 +29,7 @@ export class EditStatus {
 
   private readonly models = viewChildren(NgModel);
 
-  protected readonly hasAnyInvalidModel = computed(() =>
-    this.models().some((ctrl) => ctrl.invalid),
-  );
+  protected hasAnyInvalidModel() {return this.models().some((ctrl) => ctrl.invalid)};
   
   ngOnInit() {
     this.error.set(null);
@@ -87,6 +85,7 @@ export class EditStatus {
   onSave(event: Event) {
     event.preventDefault();
     this.spinner.set(true);
+    this.error.set(null);
     if (this.hasAnyInvalidModel()) {
       this.error.set('Please fill in all required fields.');
       this.spinner.set(false);

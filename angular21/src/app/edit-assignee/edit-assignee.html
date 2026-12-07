@@ -2,19 +2,39 @@
 <div class="card p-3">
   <div class="mb-2">
     <label for="nameInput" class="form-label"><strong>Name</strong></label>
-    <input id="nameInput" class="form-control" placeholder="Name"  required maxlength="255"
+    <input id="nameInput" #nameInput="ngModel" name="name" class="form-control" placeholder="Name"  required maxlength="255"
         [(ngModel)]="assignee().name"
         (ngModelChange)="updateField('name', $event)">
+    @if (nameInput.invalid && (nameInput.dirty || nameInput.touched)) {
+      <div class="invalid-feedback d-block">
+        @if (nameInput.errors?.['required']) {
+          <span>Name is required.</span>
+        } @else if (nameInput.errors?.['maxlength']) {
+          <span>Name must be 255 characters or less.</span>
+        } 
+      </div>
+    }
   </div>
   <div class="mb-2">
     <label for="emailInput" class="form-label"><strong>Email</strong></label>
-    <input id="emailInput" class="form-control" placeholder="Email"  required maxlength="255"
+    <input type="email" email #emailCtrl="ngModel" name="email" id="emailInput" class="form-control" placeholder="Email"  required maxlength="255"
         [(ngModel)]="assignee().email"
         (ngModelChange)="updateField('email', $event)">
+    @if (emailCtrl.invalid && (emailCtrl.dirty || emailCtrl.touched)) {
+      <div class="invalid-feedback d-block">
+        @if (emailCtrl.errors?.['required']) {
+          <span>Email is required.</span>
+        } @else if (emailCtrl.errors?.['email']) {
+          <span>Enter a valid email address.</span>
+        } @else if (emailCtrl.errors?.['maxlength']) {
+          <span>Email must be 255 characters or less.</span>
+        } 
+      </div>
+    }
   </div>
   <div class="mb-2">
     <label for="activeInput" class="form-label"><strong>Active</strong></label>
-    <input type="checkbox" id="activeInput" class="ms-2" 
+    <input type="checkbox" id="activeInput" name="active" class="ms-2" 
         [checked]="assignee().active" 
         [(ngModel)]="assignee().active" 
         (ngModelChange)="updateField('active', $event)">    

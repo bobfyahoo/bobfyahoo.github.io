@@ -24,7 +24,7 @@ export class EditTicket {
   protected readonly ticket = signal<Ticket>({ id: 0, summary: '', assignee: '', status: '' });
   protected readonly statusStore = inject(StatusStore);
   protected readonly assigneeStore = inject(AssigneeStore);
-  protected readonly error = signal<string | null>(null);
+  protected readonly error = signal<string>('');
   protected readonly spinner = signal<boolean>(false);
   
   private readonly router = inject(Router);
@@ -43,14 +43,12 @@ export class EditTicket {
     return path.endsWith('/add');
   });
 
-  private readonly models = viewChildren(NgModel);
+  protected readonly models = viewChildren(NgModel);
 
-  protected readonly hasAnyInvalidModel = computed(() =>
-    this.models().some((ctrl) => ctrl.invalid),
-  );
+  protected hasAnyInvalidModel() {return this.models().some((ctrl) => ctrl.invalid)};
   
   ngOnInit() {
-    this.error.set(null);
+    this.error.set('');
     if (!this.isAddRoute()) {
       this.getTicket();
     }
@@ -101,6 +99,7 @@ export class EditTicket {
   onSave(event: Event) {
     event.preventDefault();
     this.spinner.set(true);
+    this.error.set('');
     if (this.hasAnyInvalidModel()) {
       this.error.set('Please fill in all required fields.');
       this.spinner.set(false);

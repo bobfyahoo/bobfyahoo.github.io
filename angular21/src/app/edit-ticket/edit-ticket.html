@@ -2,28 +2,51 @@
 <div class="card p-3">
   <div class="mb-2">
     <label for="summaryInput" class="form-label"><strong>Summary</strong></label>
-    <input id="summaryInput" class="form-control" placeholder="Summary"  required maxlength="50"
+    <input id="summaryInput" #summaryInput="ngModel" name="summary" class="form-control" placeholder="Summary"  required maxlength="50"
         [(ngModel)]="ticket().summary"
         (ngModelChange)="updateField('summary', $event)">
+    @if (summaryInput.invalid && (summaryInput.dirty || summaryInput.touched)) {
+      <div class="invalid-feedback d-block">
+        @if (summaryInput.errors?.['required']) {
+          <span>Summary is required.</span>
+        } @else if (summaryInput.errors?.['maxlength']) {
+          <span>Summary must be 50 characters or less.</span>
+        } 
+      </div>
+    }
   </div>
   <div class="mb-3">
     <label for="assigneeSelect" class="form-label"><strong>Assignee</strong></label>
-    <select id="assigneeSelect" class="form-control" required
+    <select id="assigneeSelect" #assigneeSelect="ngModel" name="assignee" class="form-control" required
     [(ngModel)]="ticket().assignee"
     (ngModelChange)="updateField('assignee', $event)">
       @if (isAddRoute()) { <option value="">Select assignee</option> }
       @for (assignee of getAssignees(); track assignee) { <option [value]="assignee.name">{{assignee.name}}</option> }
     </select>
+    @if (isAddRoute() && assigneeSelect.invalid && (assigneeSelect.dirty || assigneeSelect.touched)) {
+      <div class="invalid-feedback d-block">
+        @if (assigneeSelect.errors?.['required']) {
+          <span>Assignee is required.</span>
+        }
+      </div>
+    }
   </div>
   <div class="mb-3">
     <label for="statusSelect" class="form-label"><strong>Status</strong></label>
-    <select id="statusSelect" class="form-control" required
+    <select id="statusSelect" #statusSelect="ngModel" name="status" class="form-control" required
       [(ngModel)]="ticket().status" (ngModelChange)="updateField('status', $event)">
       @if (isAddRoute()) { <option value="">Select status</option> }
       @for (status of getStatuses(); track status) {
         <option [value]="status.code" [selected]="status.code === ticket().status">{{status.description}}</option>
       }
     </select>
+    @if (isAddRoute() && statusSelect.invalid && (statusSelect.dirty || statusSelect.touched)) {
+      <div class="invalid-feedback d-block">
+        @if (statusSelect.errors?.['required']) {
+          <span>Status is required.</span>
+        }
+      </div>
+    }
   </div>
   <div>
     <button-spinner label="Save" [spin]="spinner()" classList="btn btn-success me-2"  (clicked)="onSave($event)" />
