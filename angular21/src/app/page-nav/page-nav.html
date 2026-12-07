@@ -1,0 +1,49 @@
+<div class="row">
+  <div [class]="{'col-5': this.last() > 1, 'text-end':this.last() > 1, 'align-content-center': this.last() > 1}">
+    <span>Items per page: </span>
+    <!-- $any($event.target) -->
+    <select #perPageSelect class="page-nav-select" (change)="this.perPage.set(+perPageSelect.value)">
+      <option value="{{this.items().length}}">All</option>
+      @if (![10,20,30, this.items().length].includes(this.perPage())) {
+        <option value="{{ this.perPage() }}" selected>{{ this.perPage() }}</option>
+      } 
+      <option value="10" [selected]="this.perPage() === 10">10</option>
+      @if (this.items().length > 20) {
+        <option value="20" [selected]="this.perPage() === 20">20</option>
+      }
+      @if (this.items().length > 30) {
+        <option value="30" [selected]="this.perPage() === 30">30</option>
+      } 
+    </select>
+  </div>
+@if (this.last() > 1) {
+  <div class="page-nav text-start col-3">
+    @if (this.currentPage() > 1) {
+      <button #leftAngle class="page-nav-chevron me-2 bi bi-chevron-left btn btn-link" (click)="this.page(this.currentPage() - 1)"></button>
+    }
+    @if (this.currentPage() > 2) {
+      <button #page1 class="page-nav-page btn btn-link" (click)="this.page(1)">1</button>
+    }
+    @if (this.currentPage() > 3) {
+      <span class="page-nav-ellipsis">...</span>
+    }
+    @if (this.currentPage() > 1) {
+      <button #currentMinus1 class="page-nav-page btn btn-link" (click)="this.page(this.currentPage() - 1)">{{ this.currentPage() - 1 }}</button>
+    }
+    <button #currentPage class="page-nav-page btn btn-link fw-bold" (click)="this.page(this.currentPage())">{{ this.currentPage() }}</button>
+    @if (this.currentPage() < this.last()) {
+      <button #currentPlus1 class="page-nav-page btn btn-link" (click)="this.page(this.currentPage() + 1)">{{ this.currentPage() + 1 }}</button>
+    }
+    @if (this.last() - this.currentPage() > 2) {
+      <span class="page-nav-ellipsis">...</span>
+    }
+    @if (this.last() - this.currentPage() > 1) {
+      <button #lastPage class="page-nav-page btn btn-link" (click)="this.page(this.last())">{{ this.last() }}</button>
+    }
+    @if (this.last() > this.currentPage()) {
+      <button #rightAngle class="page-nav-chevron ms-2 bi bi-chevron-right btn btn-link" (click)="this.page(this.currentPage() + 1)"></button>
+    }
+  </div>
+}
+
+</div>

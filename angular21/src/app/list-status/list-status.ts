@@ -5,10 +5,11 @@ import { Status } from '../model/status.model';
 import { DeleteStatus } from '../delete-status/delete-status';
 import { Overlay } from '../overlay/overlay';
 import { finalize } from 'rxjs';
+import { PageNav } from '../page-nav/page-nav';
 
 @Component({
   selector: 'list-status',
-  imports: [RouterLink, RouterLinkActive, DeleteStatus, Overlay],
+  imports: [RouterLink, RouterLinkActive, DeleteStatus, Overlay, PageNav],
   templateUrl: './list-status.html',
   styleUrl: './list-status.css',
   providers: [Overlay]
@@ -16,6 +17,7 @@ import { finalize } from 'rxjs';
 export class ListStatus {
   private readonly statusService = inject(StatusService);
   protected readonly statuses = signal<Status[]>([]);
+  protected readonly pageItems = signal<Status[]>([]);
   protected readonly error = signal<string | null>(null);
   
   readonly spin = signal<boolean>(false);

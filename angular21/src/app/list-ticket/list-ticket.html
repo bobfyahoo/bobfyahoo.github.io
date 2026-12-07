@@ -7,14 +7,13 @@
 <table class="table align-middle">
   <thead><tr><th>Id</th><th>Summary</th><th>Assignee</th><th>Status</th><th>Actions</th></tr></thead>
   <tbody>
-    @for (t of tickets(); track t.id) {
+    @for (t of pageItems(); track t.id) {
       <tr>
         <td width="10%">{{ t.id }}</td>
         <td width="40%">{{ t.summary }}</td>
         <td width="10%">{{ t.assignee }}</td>
         <td width="20%">
           <select
-              id="priority-select"
               class="form-control d-inline-block w-75"
               [value]="t.status"
               (change)="onStatusChange(t, $event)"
@@ -37,5 +36,6 @@
   </tbody>
 </table>
 </div>
+<page-nav [perPage]="5" [items]="tickets()" (pageItems)="this.pageItems.set($event)"/>
 <app-delete-ticket (deleted)="ticketDeleted($event)"/>
 <overlay [spin]="spin()"/>

@@ -1,0 +1,17 @@
+.page-nav-page {
+  padding: 0px .5rem;
+}
+
+.page-nav-ellipsis {
+    font-size: x-large;
+    vertical-align: sub;
+}
+
+.page-nav-chevron {
+  vertical-align: sub;
+}
+
+.page-nav-select {
+  width: 3rem;
+  margin-left: .5rem;
+}

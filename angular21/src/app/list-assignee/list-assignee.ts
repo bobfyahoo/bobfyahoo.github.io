@@ -5,10 +5,11 @@ import { Assignee } from '../model/assignee.model';
 import { DeleteAssignee } from '../delete-assignee/delete-assignee';
 import { Overlay } from '../overlay/overlay';
 import { finalize } from 'rxjs';
+import { PageNav } from '../page-nav/page-nav';
 
 @Component({
   selector: 'list-assignee',
-  imports: [RouterLink, RouterLinkActive, DeleteAssignee, Overlay],
+  imports: [RouterLink, RouterLinkActive, DeleteAssignee, Overlay, PageNav],
   templateUrl: './list-assignee.html',
   styleUrl: './list-assignee.css',
   providers: [Overlay]
@@ -16,6 +17,7 @@ import { finalize } from 'rxjs';
 export class ListAssignee {
   private readonly assigneeService = inject(AssigneeService);
   protected readonly assigneees = signal<Assignee[]>([]);
+  protected readonly pageItems = signal<Assignee[]>([]);
   protected readonly error = signal<string | null>(null);
   
   readonly spin = signal<boolean>(false);

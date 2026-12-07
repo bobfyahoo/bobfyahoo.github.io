@@ -7,10 +7,11 @@ import { StatusStore } from '../store/status-store';
 import { Overlay } from '../overlay/overlay';
 import { finalize } from 'rxjs';
 import { Status } from '../model/status.model';
+import { PageNav } from '../page-nav/page-nav';
 
 @Component({
   selector: 'app-list-ticket',
-  imports: [RouterLink, RouterLinkActive, DeleteTicket, Overlay],
+  imports: [RouterLink, RouterLinkActive, DeleteTicket, Overlay, PageNav],
   templateUrl: './list-ticket.html',
   styleUrl: './list-ticket.css',
   providers: [StatusStore, Overlay]
@@ -18,6 +19,7 @@ import { Status } from '../model/status.model';
 export class ListTicket {
   private readonly ticketService = inject(TicketService);
   protected readonly tickets = signal<Ticket[]>([]);
+  protected readonly pageItems = signal<Ticket[]>([]);
   protected readonly error = signal<string | null>(null);
   protected readonly statusStore = inject(StatusStore);
   readonly spin = signal<boolean>(false);

@@ -7,7 +7,7 @@
 <table class="table align-middle">
   <thead><tr><th>Id</th><th>Name</th><th>Email</th><th>Actions</th></tr></thead>
   <tbody>
-    @for (t of assigneees(); track t.id) {
+    @for (t of pageItems(); track t.id) {
       <tr>
         <td width="10%">{{ t.id }}</td>
         <td width="20%">{{ t.name }}</td>
@@ -23,5 +23,6 @@
   </tbody>
 </table>
 </div>
+<page-nav [perPage]="5" [items]="assigneees()" (pageItems)="this.pageItems.set($event)"/>
 <delete-assignee (deleted)="assigneeDeleted($event)"/>
 <overlay [spin]="spin()"/>

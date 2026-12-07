@@ -7,7 +7,7 @@
 <table class="table align-middle">
   <thead><tr><th>Id</th><th>Code</th><th>Description</th><th>Actions</th></tr></thead>
   <tbody>
-    @for (t of statuses(); track t.id) {
+    @for (t of pageItems(); track t.id) {
       <tr>
         <td width="10%">{{ t.id }}</td>
         <td width="20%">{{ t.code }}</td>
@@ -23,5 +23,6 @@
   </tbody>
 </table>
 </div>
+<page-nav [perPage]="5" [items]="statuses()" (pageItems)="this.pageItems.set($event)"/>
 <delete-status (deleted)="statusDeleted($event)"/>
 <overlay [spin]="spin()"/>
