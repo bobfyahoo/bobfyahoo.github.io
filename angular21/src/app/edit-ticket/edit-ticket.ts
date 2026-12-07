@@ -103,6 +103,7 @@ export class EditTicket {
     this.spinner.set(true);
     if (this.hasAnyInvalidModel()) {
       this.error.set('Please fill in all required fields.');
+      this.spinner.set(false);
       return;
     }
     if (this.isAddRoute()) {
