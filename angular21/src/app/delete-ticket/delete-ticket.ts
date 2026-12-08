@@ -64,6 +64,8 @@ export class DeleteTicket {
   }
 
   deleteTicket() {
+    this.spinner.set(true);
+    this.error.set(null);
     this.ticketService.deleteTicket(this.ticket().id)
     .pipe(
       finalize(() => this.spinner.set(false)),

@@ -46,6 +46,7 @@ export class DeleteAssignee {
 
   deleteAssignee() {
     this.spinner.set(true);
+    this.error.set(null);
     this.assigneeService.deleteAssignee(this.assignee().id)
     .pipe(
       finalize(() => this.spinner.set(false)),

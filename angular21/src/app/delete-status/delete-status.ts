@@ -45,6 +45,8 @@ export class DeleteStatus {
   }
 
   deleteStatus() {
+    this.spinner.set(true);
+    this.error.set(null);
     this.statusService.deleteStatus(this.status().id)
     .pipe(
       finalize(() => this.spinner.set(false)),
