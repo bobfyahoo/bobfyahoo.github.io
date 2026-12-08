@@ -35,4 +35,8 @@ export class PageNav<T extends object> {
     this.currentPage.set(pageNum);
   }
 
+  ceil(pageNum: number) {
+    return Math.ceil(pageNum);
+  }
+
 }

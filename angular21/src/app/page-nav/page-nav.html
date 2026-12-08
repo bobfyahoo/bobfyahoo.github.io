@@ -5,7 +5,7 @@
     <select #perPageSelect class="page-nav-select" (change)="this.perPage.set(+perPageSelect.value)">
       <option value="{{this.items().length}}">All</option>
       @if (![10,20,30, this.items().length].includes(this.perPage())) {
-        <option value="{{ this.perPage() }}" selected>{{ this.perPage() }}</option>
+        <option value="{{ ceil(this.perPage()/2) }}" selected>{{ ceil(this.perPage()/2) }}</option>
       } 
       <option value="10" [selected]="this.perPage() === 10">10</option>
       @if (this.items().length > 20) {
