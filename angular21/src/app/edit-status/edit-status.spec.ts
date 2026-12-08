@@ -63,23 +63,125 @@ describe('EditStatus', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should call updateStatus and navigate /status on save', () => {
-    const navigateSpy = vi.spyOn(router, 'navigate');
-
-    component.onSave(new Event('submit'));
-
-    expect(mockStatusService.updateStatus).toHaveBeenCalledWith(mockStatus);
-    expect(navigateSpy).toHaveBeenCalledWith(['/status']);
-  });
-
   it('should set error signal if getStatus fails', () => {
     mockStatusService.getStatus.mockReturnValueOnce(
       throwError(() => new Error('Network error')),
     );
+
+    fixture.componentRef.setInput('id', '1');
+    fixture.detectChanges();
+
 
     // Re-run ngOnInit to test the error path
     component.ngOnInit();
 
     expect(component['error']()).toBe('Error fetching status');
   });
+
+  
+    it('should set error and not save when the form is invalid', () => {
+      const navigateSpy = vi.spyOn(router, 'navigate');
+  
+      // Trigger required/email validation failures (e.g., empty name or invalid email)
+      component['statusForm'].code().value.set('');
+      component['statusForm'].description().value.set('');
+      fixture.detectChanges();
+  
+      component.onSave(new Event('submit'));
+  
+      expect(component['invalidForm']()).toBe(true); // or component['validForm']() === false
+      expect(component['error']()).toBe('Please correct fields with error messages.');
+      expect(component['spinner']()).toBe(false);
+      expect(mockStatusService.updateStatus).not.toHaveBeenCalled();
+      expect(mockStatusService.createStatus).not.toHaveBeenCalled();
+      expect(navigateSpy).not.toHaveBeenCalled();
+    });
+  
+    it('should save when the form becomes valid after fixing errors', () => {
+      const navigateSpy = vi.spyOn(router, 'navigate');
+  
+      // Start invalid, then fix fields so the form is valid
+      component['statusForm'].code().value.set('');
+      fixture.detectChanges();
+      component.onSave(new Event('submit'));
+      expect(mockStatusService.updateStatus).not.toHaveBeenCalled();
+  
+      component['statusForm'].code().value.set('JANE');
+      component['statusForm'].description().value.set('Jane');
+      fixture.detectChanges();
+  
+      component.onSave(new Event('submit'));
+  
+      expect(component['error']()).toBeNull();
+      expect(mockStatusService.updateStatus).toHaveBeenCalledWith(
+        expect.objectContaining({
+          id: 1,
+          code: 'JANE',
+          description: 'Jane',
+        }),
+      );
+      expect(navigateSpy).toHaveBeenCalledWith(['/status']);
+    });
+  
+    it('should call createStatus and navigate /status when id is empty and form is valid', () => {
+      const navigateSpy = vi.spyOn(router, 'navigate');
+  
+      fixture.componentRef.setInput('id', '');
+      fixture.detectChanges();
+  
+      component['statusForm'].code().value.set('JOE');
+      component['statusForm'].description().value.set('Joe');
+      fixture.detectChanges();
+  
+      component.onSave(new Event('submit'));
+  
+      expect(component['isAddRoute']()).toBe(true);
+      expect(component['error']()).toBeNull();
+      expect(mockStatusService.createStatus).toHaveBeenCalledWith(
+        expect.objectContaining({
+          code: 'JOE',
+          description: 'Joe',
+        }),
+      );
+      expect(mockStatusService.updateStatus).not.toHaveBeenCalled();
+      expect(navigateSpy).toHaveBeenCalledWith(['/status']);
+    });
+  
+    it('should not call createStatus when on add route and form is invalid', () => {
+      const navigateSpy = vi.spyOn(router, 'navigate');
+  
+      fixture.componentRef.setInput('id', '');
+      fixture.detectChanges();
+  
+      component['statusForm'].code().value.set('');
+      component['statusForm'].description().value.set('');
+      fixture.detectChanges();
+  
+      component.onSave(new Event('submit'));
+  
+      expect(component['error']()).toBe('Please correct fields with error messages.');
+      expect(component['spinner']()).toBe(false);
+      expect(mockStatusService.createStatus).not.toHaveBeenCalled();
+      expect(navigateSpy).not.toHaveBeenCalled();
+    });
+  
+    it('should set error signal and not navigate if createStatus fails', () => {
+      const navigateSpy = vi.spyOn(router, 'navigate');
+      mockStatusService.createStatus.mockReturnValueOnce(
+        throwError(() => new Error('Create failed')),
+      );
+  
+      fixture.componentRef.setInput('id', '');
+      fixture.detectChanges();
+  
+      component['statusForm'].code().value.set('JOE');
+      component['statusForm'].description().value.set('Joe');
+      fixture.detectChanges();
+  
+      component.onSave(new Event('submit'));
+  
+      expect(component['error']()).toBe('Error creating status');
+      expect(component['spinner']()).toBe(false);
+      expect(navigateSpy).not.toHaveBeenCalled();
+    });
 });

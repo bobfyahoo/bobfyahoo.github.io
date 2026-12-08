@@ -24,10 +24,7 @@
   </div>
   <div class="mb-2">
     <label for="activeInput" class="form-label"><strong>Active</strong></label>
-    <input type="checkbox" id="activeInput" name="active" class="ms-2" 
-        [checked]="assignee().active" 
-        [(ngModel)]="assignee().active" 
-        (ngModelChange)="updateField('active', $event)">    
+    <input type="checkbox" class="ms-2" [formField]="assigneeForm.active" >    
   </div>
   <div>
     <button-spinner label="Save" [spin]="spinner()" classList="btn btn-success me-2"  (clicked)="onSave($event)" />

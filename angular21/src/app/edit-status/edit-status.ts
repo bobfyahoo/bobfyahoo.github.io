@@ -35,7 +35,7 @@ export class EditStatus {
     return !this.id();
   });
 
-  protected invalidForm = () => this.statusForm().invalid;
+  protected invalidForm = computed(() => this.statusForm().invalid());
   
   constructor() {
     effect(() => {

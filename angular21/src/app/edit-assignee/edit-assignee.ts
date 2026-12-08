@@ -36,7 +36,7 @@ export class EditAssignee {
     return !this.id();
   });
 
-  protected invalidForm = () => this.assigneeForm().invalid;
+  protected invalidForm = computed(() => this.assigneeForm().invalid());
   
   constructor() {
     effect(() => {
@@ -71,30 +71,6 @@ export class EditAssignee {
   capitalizeFirst(str: string) {
     if (!str) return '';
     return str.charAt(0).toUpperCase() + str.slice(1);
-  }
-
-  updateField<K extends keyof Assignee>(field: K, value: Assignee[K]): void {   
-    const updateValue = this.formatInput<K>(value, field);
-
-    console.log(`Updating field '${field}' to value '${value}' (formatted ${updateValue}) in assignee:`, this.assignee());
-    this.assignee.update((current) => ({
-      ...current,
-      [field]: updateValue,
-    }));
-  }
-
-  private formatInput<K extends keyof Assignee>(value: Assignee[K], field: K) {
-    let formattedValue: string | null = null;
-    if (!!value && typeof value === 'string') {
-      switch (field) {
-        case 'name':
-          formattedValue = this.capitalizeFirst(value.toLowerCase());
-          break;
-        default:
-          formattedValue = value;
-      }
-    }
-    return formattedValue ?? value;
   }
 
   onSave(event: Event) {
