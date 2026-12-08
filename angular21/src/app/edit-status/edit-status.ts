@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, signal, viewChildren } from '@angular/core';
+import { Component, computed, effect, inject, input, signal, viewChildren } from '@angular/core';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, finalize, map, startWith } from 'rxjs';
@@ -6,10 +6,11 @@ import { FormsModule, NgModel } from '@angular/forms';
 import { ButtonSpinner } from '../button-spinner/button-spinner';
 import { Status } from '../model/status.model';
 import { StatusService } from '../service/status.service';
+import { form, FormField, maxLength, required } from '@angular/forms/signals';
 
 @Component({
   selector: 'edit-status',
-  imports: [FormsModule, ButtonSpinner],
+  imports: [FormsModule, ButtonSpinner, FormField],
   templateUrl: './edit-status.html',
   styleUrl: './edit-status.css',
   providers: []
@@ -21,16 +22,32 @@ export class EditStatus {
   protected readonly error = signal<string | null>(null);
   protected readonly spinner = signal<boolean>(false);
 
+  protected readonly statusForm = form(this.status, (schemaPath) => {
+    required(schemaPath.code, {message: "Code is required"});
+    required(schemaPath.description, {message: "Description is required"});
+    maxLength(schemaPath.code, 20);
+    maxLength(schemaPath.description, 255);
+  });
+
   private readonly router = inject(Router);
 
   protected readonly isAddRoute = computed(() => {
     return !this.id();
   });
 
-  private readonly models = viewChildren(NgModel);
-
-  protected hasAnyInvalidModel() {return this.models().some((ctrl) => ctrl.invalid)};
+  protected invalidForm = () => this.statusForm().invalid;
   
+  constructor() {
+    effect(() => {
+      const description = this.statusForm.description().value()
+      this.statusForm.description().value.set(this.capitalizeFirst(description));
+    });
+    effect(() => {
+      const code = this.statusForm.code().value()
+      this.statusForm.code().value.set(code.toUpperCase());
+    });
+  }
+
   ngOnInit() {
     this.error.set(null);
     if (!this.isAddRoute()) {
@@ -55,39 +72,12 @@ export class EditStatus {
     return str.charAt(0).toUpperCase() + str.slice(1);
   }
 
-  updateField<K extends keyof Status>(field: K, value: Status[K]): void {   
-    const updateValue = this.formatInput<K>(value, field);
-
-    console.log(`Updating field '${field}' to value '${value}' (formatted ${updateValue}) in status:`, this.status());
-    this.status.update((current) => ({
-      ...current,
-      [field]: updateValue,
-    }));
-  }
-
-  private formatInput<K extends keyof Status>(value: Status[K], field: K) {
-    let formattedValue: string | null = null;
-    if (!!value && typeof value === 'string') {
-      switch (field) {
-        case 'code':
-          formattedValue = value.toUpperCase();
-          break;
-        case 'description':
-          formattedValue = this.capitalizeFirst(value);
-          break;
-        default:
-          formattedValue = value;
-      }
-    }
-    return formattedValue ?? value;
-  }
-
   onSave(event: Event) {
     event.preventDefault();
     this.spinner.set(true);
     this.error.set(null);
-    if (this.hasAnyInvalidModel()) {
-      this.error.set('Please fill in all required fields.');
+    if (this.invalidForm()) {
+      this.error.set('Please correct fields with error messages.');
       this.spinner.set(false);
       return;
     }

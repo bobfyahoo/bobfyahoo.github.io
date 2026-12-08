@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, signal, viewChildren } from '@angular/core';
+import { Component, computed, effect, inject, input, signal, viewChildren } from '@angular/core';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, finalize, map, startWith } from 'rxjs';
@@ -6,10 +6,11 @@ import { FormsModule, NgModel } from '@angular/forms';
 import { ButtonSpinner } from '../button-spinner/button-spinner';
 import { Assignee } from '../model/assignee.model';
 import { AssigneeService } from '../service/assignee.service';
+import { email, form, maxLength, required, FormField, minLength } from '@angular/forms/signals';
 
 @Component({
   selector: 'edit-assignee',
-  imports: [FormsModule, ButtonSpinner],
+  imports: [FormsModule, ButtonSpinner, FormField],
   templateUrl: './edit-assignee.html',
   styleUrl: './edit-assignee.css',
   providers: []
@@ -21,16 +22,33 @@ export class EditAssignee {
   protected readonly error = signal<string | null>(null);
   protected readonly spinner = signal<boolean>(false);
 
+  protected readonly assigneeForm = form(this.assignee, (schemaPath)=>{
+    required(schemaPath.name, {message: "Name is required"});
+    required(schemaPath.email, {message: "Email is required"});
+    maxLength(schemaPath.name, 255, {message: "Name must be 255 characters or less"});
+    maxLength(schemaPath.email, 255, {message: "Email must be 255 characters or less"});
+    email(schemaPath.email, {message: "Please enter a valid email address."})
+  });
+
   private readonly router = inject(Router);
 
   protected readonly isAddRoute = computed(() => {
     return !this.id();
   });
 
-  private readonly models = viewChildren(NgModel);
-
-  protected hasAnyInvalidModel() {return this.models().some((ctrl) => ctrl.invalid)};
+  protected invalidForm = () => this.assigneeForm().invalid;
   
+  constructor() {
+    effect(() => {
+        const name = this.assigneeForm.name().value();
+        this.assigneeForm.name().value.set(this.capitalizeFirst(name.toLowerCase()));
+    });
+    effect(() => {
+        const email = this.assigneeForm.email().value();
+        this.assigneeForm.email().value.set(email.toLowerCase());
+    });
+  }
+
   ngOnInit() {
     this.error.set(null);
     if (!this.isAddRoute()) {
@@ -83,8 +101,8 @@ export class EditAssignee {
     event.preventDefault();
     this.spinner.set(true);
     this.error.set(null);
-    if (this.hasAnyInvalidModel()) {
-      this.error.set('Please fill in all required fields.');
+    if (this.invalidForm()) {
+      this.error.set('Please correct fields with error messages.');
       this.spinner.set(false);
       return;
     }

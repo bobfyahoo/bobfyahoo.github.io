@@ -2,41 +2,31 @@
 <div class="card p-3">
   <div class="mb-2">
     <label for="codeInput" class="form-label"><strong>Code</strong></label>
-    <input id="codeInput" #codeInput="ngModel" name="status" class="form-control" placeholder="Code"  required maxlength="20"
-        [(ngModel)]="status().code"
-        (ngModelChange)="updateField('code', $event)">
-    @if (codeInput.invalid && (codeInput.dirty || codeInput.touched)) {
-      <div class="invalid-feedback d-block">
-        @if (codeInput.errors?.['required']) {
-          <span>Code is required.</span>
-        } @else if (codeInput.errors?.['maxlength']) {
-          <span>Code must be 20 characters or less.</span>
-        } 
+    <input id="codeInput" class="form-control" placeholder="Code"  
+        [formField]="statusForm.code">
+    @if(statusForm.code().errors().length > 0) {
+      <div class="errors">
+        @for (error of statusForm.code().errors(); track $index) {
+          <div>{{ error.message }}</div>
+        }
       </div>
     }
   </div>
   <div class="mb-2">
     <label for="descriptionInput" class="form-label"><strong>Description</strong></label>
-    <input id="descriptionInput" #descriptionInput="ngModel" name="description" class="form-control" placeholder="Description"  
-        required maxlength="255"
-        [(ngModel)]="status().description"
-        (ngModelChange)="updateField('description', $event)">
-    @if (descriptionInput.invalid && (descriptionInput.dirty || descriptionInput.touched)) {
-      <div class="invalid-feedback d-block">
-        @if (descriptionInput.errors?.['required']) {
-          <span>Description is required.</span>
-        } @else if (descriptionInput.errors?.['maxlength']) {
-          <span>Description must be 255 characters or less.</span>
-        } 
+    <input id="descriptionInput" class="form-control" placeholder="Description"
+        [formField]="statusForm.description">
+    @if(statusForm.description().errors().length > 0) {
+      <div class="errors">
+        @for (error of statusForm.description().errors(); track $index) {
+          <div>{{ error.message }}</div>
+        }
       </div>
     }
   </div>
   <div class="mb-2">
     <label for="activeInput" class="form-label"><strong>Active</strong></label>
-    <input type="checkbox" id="activeInput" name="active" class="ms-2" 
-        [checked]="status().active" 
-        [(ngModel)]="status().active" 
-        (ngModelChange)="updateField('active', $event)">    
+    <input type="checkbox" class="ms-2" [formField]="statusForm.active" >    
   </div>
   <div>
     <button-spinner label="Save" [spin]="spinner()" classList="btn btn-success me-2"  (clicked)="onSave($event)" />

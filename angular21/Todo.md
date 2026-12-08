@@ -1,2 +1,4 @@
 # TODO list
-* use bootstrap tables optimize for mobile
+* use bootstrap grid classes instead of tables on delete
+* learn rxjs, ngrx
+* 
